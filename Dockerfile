@@ -5,8 +5,8 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
-COPY package.json package-lock.json* ./
-RUN npm ci
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM --platform=linux/amd64 node:24.22.1-alpine AS builder
@@ -23,7 +23,7 @@ RUN --mount=type=secret,id=GOOGLE_TAG echo "GOOGLE_TAG=$(cat /run/secrets/GOOGLE
 RUN --mount=type=secret,id=AWS_REGION echo "AWS_REGION=$(cat /run/secrets/AWS_REGION)" >> ./.env
 RUN --mount=type=secret,id=DATABASE_URL echo "DATABASE_URL=$(cat /run/secrets/DATABASE_URL)" >> ./.env
 
-RUN npm run build
+RUN corepack enable && pnpm run build
 
 # Production image, copy all the files and run next
 FROM --platform=linux/amd64 node:24.22.1-alpine AS runner

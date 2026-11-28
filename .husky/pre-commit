@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-npm run lint
+pnpm run lint
 git add .
-npm run test 
+pnpm run test 
