@@ -8,6 +8,9 @@ import { readingTime } from "@lib/utils/helper";
 import { CategoryJSON } from "@server/models/category.model";
 import { PostJSON } from "@server/models/post.model";
 import { SeriesJSON } from "@server/models/series.model";
+import "@tuanhuydev/odx-render/styles.css";
+import { extractToc, markdownToOdx } from "@tuanhuydev/odx-render";
+import { Toc } from "@tuanhuydev/odx-render/react";
 import { format } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,6 +28,7 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
   const updatedDate = format(new Date(post.updatedAt), "MMM d, yyyy");
   const minutes = readingTime(post.content);
   const categoryLabel = category?.name ?? "Technology";
+  const tocItems = extractToc(markdownToOdx(post.content)).filter((item) => item.level >= 2 && item.level <= 3);
 
   return (
     <div className={styles.page}>
@@ -107,6 +111,7 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
 
         {/* ── PROSE BODY ── */}
         <div className={`${styles.prose} ${styles.fade}`}>
+          {tocItems.length >= 3 && <Toc items={tocItems} minLevel={2} maxLevel={3} />}
           <MarkdownRenderer content={post.content} />
         </div>
 

@@ -1,5 +1,6 @@
 import { Post } from "@app/resources/types/post.types";
 import PostDetailPage from "@resources/landing/PostDetailPage";
+import { extractExcerpt, markdownToOdx } from "@tuanhuydev/odx-render";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
@@ -27,12 +28,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
   const previousImages = (await parent).openGraph?.images || [];
   const currentPostURL = new URL(`${BASE_URL}/posts/${slug}`);
 
-  const cleanDescription =
-    post.content
-      .replace(/<[^>]*>/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 155) + (post.content.length > 155 ? "..." : "");
+  const cleanDescription = extractExcerpt(markdownToOdx(post.content));
 
   const keywordList = [post.title, "tuanhuydev", category?.name, ...postTags.map((tag) => tag.name)].filter(
     Boolean,
@@ -143,11 +139,7 @@ export default async function Page(props: PageParams) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: post.content
-      .replace(/<[^>]*>/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 200),
+    description: extractExcerpt(markdownToOdx(post.content), 200),
     image: post.thumbnail ? [post.thumbnail] : undefined,
     datePublished: post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date(post.createdAt).toISOString(),
     dateModified: new Date(post.updatedAt).toISOString(),

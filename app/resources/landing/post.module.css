@@ -578,3 +578,14 @@ a.tagChip:hover {
     gap: 12px;
   }
 }
+
+/* Engine-rendered content: keep the site's reading width and code/image sizing */
+.prose :global(.odx) {
+  color: inherit;
+  font-size: inherit;
+}
+
+.prose :global(.odx img) {
+  max-width: 100%;
+  height: auto;
+}
