@@ -10,7 +10,7 @@ import PostsFilter from "@resources/components/features/Post/PostsFilter";
 import { getPosts } from "@server/actions/blogActions";
 import { Suspense } from "react";
 
-export default async function Page({ searchParams }: { searchParams: Promise<UrlParams> }) {
+async function Content({ searchParams }: { searchParams: Promise<UrlParams> }) {
   const { search = "" } = await searchParams;
   const posts = await getPosts({ search });
 
@@ -31,9 +31,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Url
   };
 
   return (
-    <PageContainer title="Posts">
+    <>
       <PostsFilter searchPlaceholder="Find your post" createLabel="New post" />
       <div className={styles.listBody}>{RenderPosts()}</div>
+    </>
+  );
+}
+
+export default function Page(props: { searchParams: Promise<UrlParams> }) {
+  return (
+    <PageContainer title="Posts">
+      <Suspense fallback={<Loader />}>
+        <Content {...props} />
+      </Suspense>
     </PageContainer>
   );
 }

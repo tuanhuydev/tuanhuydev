@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Loader from "@resources/components/common/Loader";
 import styles from "../dashboard.module.css";
 import { Series } from "@app/resources/types/series.types";
 import { UrlParams } from "@lib/interfaces/shared";
@@ -8,12 +10,12 @@ import SeriesFilter from "@resources/components/features/Series/SeriesFilter";
 import Link from "next/link";
 import { getAllSeries } from "server/actions/seriesActions";
 
-export default async function Page({ searchParams }: { searchParams: Promise<UrlParams> }) {
+async function Content({ searchParams }: { searchParams: Promise<UrlParams> }) {
   const { search = "" } = await searchParams;
   const series = await getAllSeries({ search });
 
   return (
-    <PageContainer title="Series">
+    <>
       <SeriesFilter searchPlaceholder="Find your series" createLabel="New series" />
       <div className={styles.listBody}>
         {!series.length ? (
@@ -41,6 +43,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Url
           </Table>
         )}
       </div>
+    </>
+  );
+}
+
+export default function Page(props: { searchParams: Promise<UrlParams> }) {
+  return (
+    <PageContainer title="Series">
+      <Suspense fallback={<Loader />}>
+        <Content {...props} />
+      </Suspense>
     </PageContainer>
   );
 }

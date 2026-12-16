@@ -1,24 +1,20 @@
-"use server";
-
+import { connection } from "next/server";
 import { TagJSON, TagModel } from "@server/models/tag.model";
 import { tagService } from "@server/services/TagService";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 
-const fetchTags = unstable_cache(
-  async (filter: Record<string, unknown> = {}): Promise<TagJSON[]> => {
-    const tagModels: TagModel[] = (await tagService.getAllTags(filter)) ?? [];
-    return tagModels.map((tagModel) => tagModel.toJSON());
-  },
-  ["tags"],
-  { revalidate: 3600, tags: ["tags"] },
-);
+export async function getTags(filter: Record<string, unknown> = {}): Promise<TagJSON[]> {
+  "use cache";
+  cacheTag("tags");
+  cacheLife("hours");
 
-export const getTags = cache(async (filter: Record<string, unknown> = {}): Promise<TagJSON[]> => {
-  return fetchTags(filter);
-});
+  const models: TagModel[] = (await tagService.getAllTags(filter)) ?? [];
+  return models.map((model) => model.toJSON());
+}
 
 export const getTagById = cache(async (id: string): Promise<TagJSON | null> => {
+  await connection();
   const tagModel = await tagService.getOneTag(id);
   return tagModel ? tagModel.toJSON() : null;
 });

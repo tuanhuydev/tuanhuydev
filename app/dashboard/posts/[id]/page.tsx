@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Loader from "@resources/components/common/Loader";
 import styles from "../../dashboard.module.css";
 import { PostFormV2 } from "@app/resources/components/features/Post/PostFormV2";
 import PageContainer from "@resources/components/features/Dashboard/PageContainer";
@@ -11,7 +13,7 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function Page(props: PageProps) {
+async function Content(props: PageProps) {
   const { id } = await props.params;
   const [post, categories, series, tags] = await Promise.all([
     getPostById(id),
@@ -23,7 +25,7 @@ export default async function Page(props: PageProps) {
   if (!post) notFound();
 
   return (
-    <PageContainer title="Edit Post" goBack="/dashboard/posts">
+    <>
       <div className={styles.editWrap}>
         <PostFormV2
           post={post}
@@ -32,6 +34,16 @@ export default async function Page(props: PageProps) {
           tags={tags.map((tag) => ({ value: tag.id ?? "", label: tag.name }))}
         />
       </div>
+    </>
+  );
+}
+
+export default function Page(props: PageProps) {
+  return (
+    <PageContainer title="Edit Post" goBack="/dashboard/posts">
+      <Suspense fallback={<Loader />}>
+        <Content {...props} />
+      </Suspense>
     </PageContainer>
   );
 }

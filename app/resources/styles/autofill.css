@@ -27,10 +27,8 @@
    * instantly (0s), but only after the delay above. Add a property here, not
    * in the rules below.
    */
-  --autofill-transition:
-    background-color 0s linear var(--autofill-paint-delay),
-    color 0s linear var(--autofill-paint-delay),
-    -webkit-text-fill-color 0s linear var(--autofill-paint-delay);
+  --autofill-transition: background-color 0s linear var(--autofill-paint-delay),
+    color 0s linear var(--autofill-paint-delay), -webkit-text-fill-color 0s linear var(--autofill-paint-delay);
 }
 
 input:-webkit-autofill,

@@ -4,11 +4,6 @@ import LandingPage from "./resources/landing/LandingPage";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
 
-// Use dynamic rendering only when necessary
-// https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config
-export const dynamic = "auto";
-export const revalidate = 3600; // Revalidate content every hour
-
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const title = settings["seo.homeTitle"];

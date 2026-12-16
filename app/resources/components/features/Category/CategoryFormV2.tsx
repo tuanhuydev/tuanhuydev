@@ -11,8 +11,8 @@ import { Button } from "@resources/components/common/Button";
 import { useGlobal } from "@resources/components/common/providers/GlobalProvider";
 import { BASE_URL } from "lib/commons/constants/base";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 export interface CategoryFormProps {
   category?: Category;
@@ -27,7 +27,7 @@ export type CategoryFormData = {
 export const CategoryFormV2: React.FC<CategoryFormProps> = ({ category }) => {
   const router = useRouter();
   const { notify } = useGlobal();
-  const { control, handleSubmit, watch, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: { name: "", slug: "", description: "" },
   });
 
@@ -35,7 +35,8 @@ export const CategoryFormV2: React.FC<CategoryFormProps> = ({ category }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
 
   const hasCategory = !!category;
-  const currentName = watch("name");
+  // useWatch, not watch(): the React Compiler cannot track what watch() reads.
+  const currentName = useWatch({ control, name: "name" });
 
   useEffect(() => {
     setValue("slug", transformTextToDashed(currentName), { shouldDirty: true, shouldValidate: true });
@@ -75,7 +76,7 @@ export const CategoryFormV2: React.FC<CategoryFormProps> = ({ category }) => {
     }
   };
 
-  const handleDelete = useCallback(async () => {
+  const handleDelete = async () => {
     if (!category?.id) return;
     setIsDeleting(true);
     try {
@@ -92,7 +93,7 @@ export const CategoryFormV2: React.FC<CategoryFormProps> = ({ category }) => {
     } finally {
       setIsDeleting(false);
     }
-  }, [category?.id, notify, router]);
+  };
 
   return (
     <div className={styles.grid}>

@@ -4,7 +4,7 @@ import { renderSignature, toEditorState, trimDocument } from "./document";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import type { OdxDocument } from "@tuanhuydev/odx-render";
 import { CLEAR_HISTORY_COMMAND } from "lexical";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 export interface ContentSyncPluginProps {
   value: string;
@@ -22,6 +22,9 @@ export function ContentSyncPlugin({ value, onChange, onError }: ContentSyncPlugi
   /** The stored string that was loaded, and how the editor's copy of it renders. */
   const loaded = useRef<{ source: string; signature: string } | null>(null);
   const current = useRef<string | null>(null);
+  // Always the latest callbacks, without reloading or re-subscribing when their identity changes.
+  const emit = useEffectEvent(onChange);
+  const fail = useEffectEvent(onError);
 
   useEffect(() => {
     if (value === current.current) return;
@@ -39,9 +42,9 @@ export function ContentSyncPlugin({ value, onChange, onError }: ContentSyncPlugi
       });
     } catch (error) {
       // Never emit for content the editor could not read, or saving would destroy it.
-      onError(error);
+      fail(error);
     }
-  }, [editor, value, onError]);
+  }, [editor, value]);
 
   useEffect(
     () =>
@@ -52,9 +55,9 @@ export function ContentSyncPlugin({ value, onChange, onError }: ContentSyncPlugi
           renderSignature(doc) === loaded.current.signature ? loaded.current.source : JSON.stringify(trimDocument(doc));
         if (next === current.current) return;
         current.current = next;
-        onChange(next);
+        emit(next);
       }),
-    [editor, onChange],
+    [editor],
   );
 
   return null;

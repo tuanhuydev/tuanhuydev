@@ -12,9 +12,6 @@ import { getCategories } from "server/actions/categoryActions";
 import { getAllSeries } from "server/actions/seriesActions";
 import { getTags } from "server/actions/tagActions";
 
-export const revalidate = 60;
-export const dynamicParams = true;
-
 interface PageParams {
   params: Promise<{ slug: string }>;
 }
@@ -93,11 +90,13 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
 }
 
 export async function generateStaticParams() {
+  // Cache Components needs at least one entry; an unknown slug redirects home.
+  const fallback = [{ slug: "not-found" }];
   try {
     const posts: Post[] = await getPosts({ publishedAt: true });
-    return posts.map((post) => ({ slug: String(post.slug) }));
+    return posts.length ? posts.map((post) => ({ slug: String(post.slug) })) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 

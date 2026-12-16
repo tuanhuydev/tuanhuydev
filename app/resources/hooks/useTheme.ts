@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme as useNextTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export interface UseThemeReturn {
   darkMode: boolean;
@@ -10,11 +10,16 @@ export interface UseThemeReturn {
   setTheme: (theme: "light" | "dark" | "system") => void;
 }
 
+const subscribe = () => () => {};
+
 export const useTheme = (): UseThemeReturn => {
   const { resolvedTheme, setTheme } = useNextTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  // False on the server and during hydration, true afterwards, without an effect-driven re-render.
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   const darkMode = mounted ? resolvedTheme === "dark" : false;
 

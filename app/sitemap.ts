@@ -1,9 +1,14 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { getPosts } from "../server/actions/blogActions";
 import { Post } from "./resources/types/post.types";
 import { BASE_URL } from "lib/commons/constants/base";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheTag("posts");
+  cacheLife("hours");
+
   try {
     // Fetch only published posts since projects are not publicly accessible
     const posts = await getPosts({ published: true }).catch(() => []);

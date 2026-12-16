@@ -33,7 +33,7 @@ export class PostController {
       body.authorId = currentUser.id;
       body.slug = makeSlug(body.slug);
       const newPost = (await postService.createPost(body)) as unknown as PostModel;
-      revalidateTag("posts", "max");
+      revalidateTag("posts", { expire: 0 });
       return network.successResponse(newPost.toJSON());
     } catch (error) {
       console.error(error);
@@ -84,7 +84,7 @@ export class PostController {
       }
 
       const updated = await postService.updatePost(id, body);
-      revalidateTag("posts", "max");
+      revalidateTag("posts", { expire: 0 });
       return network.successResponse(updated);
     } catch (error) {
       return network.failResponse(error as BaseError);
@@ -99,7 +99,7 @@ export class PostController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const deleted = await postService.deletePost(id);
-      revalidateTag("posts", "max");
+      revalidateTag("posts", { expire: 0 });
       return network.successResponse(deleted);
     } catch (error) {
       return network.failResponse(error as BaseError);

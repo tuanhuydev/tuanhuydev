@@ -53,8 +53,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const runtime = "nodejs";
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -65,7 +63,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
   ],
 };
-export const preferredRegion = "auto";
 
 export default async function RootLayout({ children }: PropsWithChildren) {
   const settings = await getSettings();

@@ -8,7 +8,7 @@ import { Input } from "@resources/components/common/Input";
 import { useGlobal } from "@resources/components/common/providers/GlobalProvider";
 import { BASE_URL } from "lib/commons/constants/base";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useTransition } from "react";
 
 const GROUPS = [...new Set(META_FIELDS.map((field) => field.group))];
 
@@ -17,36 +17,35 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   const { notify } = useGlobal();
   const [values, setValues] = useState(settings);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const [saving, startSaving] = useTransition();
 
   const set = (field: MetaField, value: string) => {
     setValues((current) => ({ ...current, [field.key]: value }));
     setErrors((current) => ({ ...current, [field.key]: validateSetting(field, value.trim()) ?? "" }));
   };
 
-  const save = async (event: FormEvent) => {
+  const save = (event: FormEvent) => {
     event.preventDefault();
-    setSaving(true);
-    try {
-      const res = await fetch(`${BASE_URL}/api/meta`, {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(values),
-      });
-      const json = (await res.json()) as { data?: Settings; errors?: Record<string, string> };
-      if (!res.ok || !json.data) {
-        setErrors(json.errors ?? {});
-        throw new Error("Save failed");
+    startSaving(async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/meta`, {
+          method: "PUT",
+          headers: getAuthHeaders(),
+          body: JSON.stringify(values),
+        });
+        const json = (await res.json()) as { data?: Settings; errors?: Record<string, string> };
+        if (!res.ok || !json.data) {
+          setErrors(json.errors ?? {});
+          throw new Error("Save failed");
+        }
+        setValues(json.data);
+        setErrors({});
+        notify("Settings saved", "success");
+        router.refresh();
+      } catch {
+        notify("Failed to save settings", "error");
       }
-      setValues(json.data);
-      setErrors({});
-      notify("Settings saved", "success");
-      router.refresh();
-    } catch {
-      notify("Failed to save settings", "error");
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   const control = (field: MetaField) => {

@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import Loader from "@resources/components/common/Loader";
+import { connection } from "next/server";
 import styles from "./home.module.css";
 import { seoChecks } from "@lib/meta/checks";
 import { Card, CardContent, CardHeader } from "@resources/components/common/Card";
@@ -9,9 +12,9 @@ import { format } from "date-fns";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
-
-export default async function Page() {
+async function Content() {
+  // Always current: rendered per request.
+  await connection();
   const [posts, series, settings] = await Promise.all([
     postService.getAllPosts(),
     seriesService.getAllSeries(),
@@ -22,7 +25,7 @@ export default async function Page() {
   const passed = checks.filter((check) => check.ok).length;
 
   return (
-    <PageContainer title="Home">
+    <>
       <div className={styles.grid}>
         <Card>
           <CardHeader>
@@ -99,6 +102,16 @@ export default async function Page() {
           </CardContent>
         </Card>
       </div>
+    </>
+  );
+}
+
+export default function Page() {
+  return (
+    <PageContainer title="Home">
+      <Suspense fallback={<Loader />}>
+        <Content />
+      </Suspense>
     </PageContainer>
   );
 }

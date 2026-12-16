@@ -33,7 +33,7 @@ export class CategoryController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const newCategory = (await categoryService.createCategory(body)) as unknown as CategoryModel;
-      revalidateTag("categories", "max");
+      revalidateTag("categories", { expire: 0 });
       return network.successResponse(newCategory.toJSON());
     } catch (error) {
       console.error(error);
@@ -81,7 +81,7 @@ export class CategoryController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const updated = await categoryService.updateCategory(id, body);
-      revalidateTag("categories", "max");
+      revalidateTag("categories", { expire: 0 });
       return network.successResponse(updated);
     } catch (error) {
       return network.failResponse(error as BaseError);
@@ -96,7 +96,7 @@ export class CategoryController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const deleted = await categoryService.deleteCategory(id);
-      revalidateTag("categories", "max");
+      revalidateTag("categories", { expire: 0 });
       return network.successResponse(deleted);
     } catch (error) {
       return network.failResponse(error as BaseError);

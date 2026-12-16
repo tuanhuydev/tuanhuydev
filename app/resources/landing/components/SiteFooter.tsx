@@ -1,6 +1,11 @@
+"use cache";
+
+import { cacheLife } from "next/cache";
 import styles from "./site-footer.module.css";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  cacheLife("days");
+
   const year = new Date().getFullYear();
   return (
     <footer className={styles.footer}>

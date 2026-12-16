@@ -27,8 +27,6 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/products/one-doc` },
 };
 
-export const dynamic = "force-static";
-
 const getDownloads = (folder: string) => ({
   macArm: `${folder}/One-Doc-1.0.0-mac-arm64.dmg`,
   macX64: `${folder}/One-Doc-1.0.0-mac-x64.dmg`,

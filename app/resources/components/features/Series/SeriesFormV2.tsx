@@ -11,8 +11,8 @@ import { Button } from "@resources/components/common/Button";
 import { useGlobal } from "@resources/components/common/providers/GlobalProvider";
 import { BASE_URL } from "lib/commons/constants/base";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 export interface SeriesFormProps {
   series?: Series;
@@ -27,7 +27,7 @@ export type SeriesFormData = {
 export const SeriesFormV2: React.FC<SeriesFormProps> = ({ series }) => {
   const router = useRouter();
   const { notify } = useGlobal();
-  const { control, handleSubmit, watch, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: { name: "", slug: "", description: "" },
   });
 
@@ -35,7 +35,8 @@ export const SeriesFormV2: React.FC<SeriesFormProps> = ({ series }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
 
   const hasSeries = !!series;
-  const currentName = watch("name");
+  // useWatch, not watch(): the React Compiler cannot track what watch() reads.
+  const currentName = useWatch({ control, name: "name" });
 
   useEffect(() => {
     setValue("slug", transformTextToDashed(currentName), { shouldDirty: true, shouldValidate: true });
@@ -75,7 +76,7 @@ export const SeriesFormV2: React.FC<SeriesFormProps> = ({ series }) => {
     }
   };
 
-  const handleDelete = useCallback(async () => {
+  const handleDelete = async () => {
     if (!series?.id) return;
     setIsDeleting(true);
     try {
@@ -92,7 +93,7 @@ export const SeriesFormV2: React.FC<SeriesFormProps> = ({ series }) => {
     } finally {
       setIsDeleting(false);
     }
-  }, [series?.id, notify, router]);
+  };
 
   return (
     <div className={styles.grid}>

@@ -6,6 +6,11 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const nextConfig = {
   reactStrictMode: true,
+  // Memoises components and hooks at build time.
+  reactCompiler: true,
+  // Everything is dynamic unless marked "use cache"; static shells are prerendered around it.
+  cacheComponents: true,
+  partialPrefetching: true,
   poweredByHeader: false,
   compress: true,
   pageExtensions: ["js", "jsx", "ts", "tsx"],
