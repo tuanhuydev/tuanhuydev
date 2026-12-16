@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Loader from "@resources/components/common/Loader";
 import styles from "../dashboard.module.css";
 import { Category } from "@app/resources/types/category.types";
 import { UrlParams } from "@lib/interfaces/shared";
@@ -8,12 +10,12 @@ import PageContainer from "@resources/components/features/Dashboard/PageContaine
 import Link from "next/link";
 import { getCategories } from "server/actions/categoryActions";
 
-export default async function Page({ searchParams }: { searchParams: Promise<UrlParams> }) {
+async function Content({ searchParams }: { searchParams: Promise<UrlParams> }) {
   const { search = "" } = await searchParams;
   const categories = await getCategories({ search });
 
   return (
-    <PageContainer title="Categories">
+    <>
       <CategoriesFilter searchPlaceholder="Find your category" createLabel="New category" />
       <div className={styles.listBody}>
         {!categories.length ? (
@@ -41,6 +43,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Url
           </Table>
         )}
       </div>
+    </>
+  );
+}
+
+export default function Page(props: { searchParams: Promise<UrlParams> }) {
+  return (
+    <PageContainer title="Categories">
+      <Suspense fallback={<Loader />}>
+        <Content {...props} />
+      </Suspense>
     </PageContainer>
   );
 }

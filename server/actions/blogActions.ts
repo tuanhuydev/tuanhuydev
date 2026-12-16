@@ -1,32 +1,38 @@
-"use server";
-
+import { connection } from "next/server";
 import { PostJSON, PostModel } from "@server/models/post.model";
 import { postService } from "@server/services/PostService";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-const fetchPosts = unstable_cache(
-  async (filter: Record<string, unknown> = {}): Promise<PostJSON[]> => {
-    const postModels: PostModel[] = (await postService.getAllPosts(filter)) ?? [];
-    return postModels.map((postModel) => postModel.toJSON());
-  },
-  ["posts"],
-  { revalidate: 3600, tags: ["posts"] },
-);
+export async function getPosts(filter: Record<string, unknown> = {}): Promise<PostJSON[]> {
+  "use cache";
+  cacheTag("posts");
+  cacheLife("hours");
 
-// Cache wrapper for request deduplication within same render pass
-export const getPosts = cache(async (filter: Record<string, unknown> = {}): Promise<PostJSON[]> => {
-  return fetchPosts(filter);
-});
+  const postModels: PostModel[] = (await postService.getAllPosts(filter)) ?? [];
+  return postModels.map((postModel) => postModel.toJSON());
+}
 
-export const getPostBySlug = cache(async (slug: string): Promise<PostJSON> => {
+async function findPostBySlug(slug: string): Promise<PostJSON | null> {
+  "use cache";
+  cacheTag("posts");
+  cacheLife("minutes");
+
   const postModel = await postService.getPostBySlug(slug);
-  if (!postModel) return redirect("/");
-  return postModel.toJSON();
-});
+  return postModel ? postModel.toJSON() : null;
+}
 
+export async function getPostBySlug(slug: string): Promise<PostJSON> {
+  const post = await findPostBySlug(slug);
+  // redirect() throws, so it stays outside the cached function.
+  if (!post) redirect("/");
+  return post;
+}
+
+// Not cached across requests: the editor must always open the latest content.
 export const getPostById = cache(async (id: string): Promise<PostJSON | null> => {
+  await connection();
   const postModel = await postService.getOnePost(id);
   return postModel ? postModel.toJSON() : null;
 });

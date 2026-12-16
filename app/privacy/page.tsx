@@ -23,8 +23,6 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/privacy` },
 };
 
-export const dynamic = "force-static";
-
 export default function Page() {
   return (
     <div className={styles.page}>

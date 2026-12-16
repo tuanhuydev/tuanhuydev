@@ -12,12 +12,7 @@ export type MarkdownRendererProps = {
  * Output is plain HTML on the server; only Mermaid / AdBanner are client islands.
  */
 const MarkdownRenderer = ({ content, className, components }: MarkdownRendererProps) => (
-  <OdxRenderer
-    source={content}
-    className={className}
-    components={components}
-    options={{ linkTarget: "_blank" }}
-  />
+  <OdxRenderer source={content} className={className} components={components} options={{ linkTarget: "_blank" }} />
 );
 
 export default MarkdownRenderer;

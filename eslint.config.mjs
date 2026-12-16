@@ -2,6 +2,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 import tseslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import prettierPlugin from "eslint-plugin-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
   {
@@ -57,6 +58,8 @@ export default [
     ]
     },
   },
+  // Rules of React, including what the React Compiler needs to optimise a component
+  { files: ["**/*.{ts,tsx}"], ...reactHooks.configs.flat["recommended-latest"] },
   // React/Next/Prettier support
   {
     files: ["**/*.{js,jsx,ts,tsx}"],

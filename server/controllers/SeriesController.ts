@@ -33,7 +33,7 @@ export class SeriesController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const newSeries = (await seriesService.createSeries(body)) as unknown as SeriesModel;
-      revalidateTag("series", "max");
+      revalidateTag("series", { expire: 0 });
       return network.successResponse(newSeries.toJSON());
     } catch (error) {
       console.error(error);
@@ -81,7 +81,7 @@ export class SeriesController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const updated = await seriesService.updateSeries(id, body);
-      revalidateTag("series", "max");
+      revalidateTag("series", { expire: 0 });
       return network.successResponse(updated);
     } catch (error) {
       return network.failResponse(error as BaseError);
@@ -96,7 +96,7 @@ export class SeriesController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const deleted = await seriesService.deleteSeries(id);
-      revalidateTag("series", "max");
+      revalidateTag("series", { expire: 0 });
       return network.successResponse(deleted);
     } catch (error) {
       return network.failResponse(error as BaseError);

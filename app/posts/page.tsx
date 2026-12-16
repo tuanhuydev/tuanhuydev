@@ -1,12 +1,11 @@
+import { Suspense } from "react";
+import Loader from "@resources/components/common/Loader";
 import PostsPage from "@resources/landing/PostsPage";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
 import { getSettings } from "server/actions/metaActions";
 import { getCategories } from "server/actions/categoryActions";
 import { getAllSeries } from "server/actions/seriesActions";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 3600;
 
 interface PageProps {
   searchParams: Promise<{ category?: string; series?: string }>;
@@ -60,7 +59,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   };
 }
 
-export default async function Page({ searchParams }: PageProps) {
-  const resolvedSearchParams = await searchParams;
-  return <PostsPage searchParams={resolvedSearchParams} />;
+async function Content({ searchParams }: PageProps) {
+  return <PostsPage searchParams={await searchParams} />;
+}
+
+export default function Page(props: PageProps) {
+  return (
+    <Suspense fallback={<Loader />}>
+      <Content {...props} />
+    </Suspense>
+  );
 }

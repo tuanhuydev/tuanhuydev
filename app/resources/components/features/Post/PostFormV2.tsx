@@ -15,8 +15,8 @@ import { MultiSelectOption } from "@resources/components/common/MultiSelect";
 import { useGlobal } from "@resources/components/common/providers/GlobalProvider";
 import { BASE_URL } from "lib/commons/constants/base";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 const NO_CATEGORY = "none";
 const NO_SERIES = "none";
@@ -49,7 +49,7 @@ function serializePostForm(formData: PostFormData) {
 export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], series = [], tags = [] }) => {
   const router = useRouter();
   const { notify } = useGlobal();
-  const { control, handleSubmit, watch, setValue, reset } = useForm<PostFormData>({
+  const { control, handleSubmit, setValue, reset } = useForm<PostFormData>({
     defaultValues: {
       title: "",
       slug: "",
@@ -65,7 +65,8 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
   const [tagsOpen, setTagsOpen] = useState(false);
 
   const hasPost = !!post;
-  const currentTitle = watch("title");
+  // useWatch, not watch(): the React Compiler cannot track what watch() reads.
+  const currentTitle = useWatch({ control, name: "title" });
 
   // Only new posts derive the slug from the title: re-deriving it on edit would move a published URL.
   useEffect(() => {
@@ -75,15 +76,18 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
 
   useEffect(() => {
     if (post) {
-      reset({
-        title: post.title ?? "",
-        slug: post.slug ?? "",
-        content: post.content ?? "",
-        categoryId: post.categoryId ?? NO_CATEGORY,
-        seriesId: post.seriesId ?? NO_SERIES,
-        tagIds: post.tagIds ?? [],
-        // A refresh (after saving, or from the tags popup) must not discard unsaved typing.
-      }, { keepDirtyValues: true });
+      reset(
+        {
+          title: post.title ?? "",
+          slug: post.slug ?? "",
+          content: post.content ?? "",
+          categoryId: post.categoryId ?? NO_CATEGORY,
+          seriesId: post.seriesId ?? NO_SERIES,
+          tagIds: post.tagIds ?? [],
+          // A refresh (after saving, or from the tags popup) must not discard unsaved typing.
+        },
+        { keepDirtyValues: true },
+      );
     }
   }, [post, reset]);
 
@@ -120,7 +124,7 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
     await submit({ ...formData, publishedAt: new Date().toISOString() });
   };
 
-  const handleDelete = useCallback(async () => {
+  const handleDelete = async () => {
     if (!post?.id) return;
     setIsDeleting(true);
     try {
@@ -137,7 +141,7 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
     } finally {
       setIsDeleting(false);
     }
-  }, [post?.id, notify, router]);
+  };
 
   const categoryOptions: SelectOption[] = [{ value: NO_CATEGORY, label: "No category" }, ...categories];
   const seriesOptions: SelectOption[] = [{ value: NO_SERIES, label: "No series" }, ...series];

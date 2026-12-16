@@ -32,7 +32,6 @@
   color: var(--site-fg);
 }
 
-
 @media (max-width: 1023px) {
   .footer {
     padding: 28px 40px;

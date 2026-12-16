@@ -7,7 +7,7 @@ import styles from "./Sidebar.module.css";
 import { Button } from "@resources/components/common/Button";
 import clsx from "clsx";
 import { CircleArrowRight, FileText, House, Layers, ListTree, Search, Tags } from "lucide-react";
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useEffectEvent, useState } from "react";
 
 // Keep in sync with the breakpoint in Sidebar.module.css
 const DesktopQuery = "(min-width: 1024px)";
@@ -17,13 +17,16 @@ const Sidebar: FC = () => {
   const { mobileOpen, toggleMobile } = useSidebar();
   const [tagsOpen, setTagsOpen] = useState(false);
 
+  // Reads the latest state without re-subscribing every time the drawer opens or closes.
+  const closeDrawerOnDesktop = useEffectEvent(() => {
+    if (window.matchMedia(DesktopQuery).matches && mobileOpen) toggleMobile();
+  });
+
   useEffect(() => {
-    const handleResize = () => {
-      if (window.matchMedia(DesktopQuery).matches && mobileOpen) toggleMobile();
-    };
+    const handleResize = () => closeDrawerOnDesktop();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [mobileOpen, toggleMobile]);
+  }, []);
 
   const toggleSidebar = useCallback(() => {
     if (window.matchMedia(DesktopQuery).matches) {
