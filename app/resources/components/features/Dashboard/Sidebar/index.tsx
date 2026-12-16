@@ -1,11 +1,12 @@
 "use client";
 
 import { useSidebar } from "../SidebarContext";
+import TagsDialog from "../../Tag/TagsDialog";
 import Item, { ItemProps } from "./Item";
 import styles from "./Sidebar.module.css";
 import { Button } from "@resources/components/common/Button";
 import clsx from "clsx";
-import { CircleArrowRight, FileText, Layers, ListTree, Tags } from "lucide-react";
+import { CircleArrowRight, FileText, House, Layers, ListTree, Search, Tags } from "lucide-react";
 import { FC, useCallback, useEffect, useState } from "react";
 
 // Keep in sync with the breakpoint in Sidebar.module.css
@@ -14,6 +15,7 @@ const DesktopQuery = "(min-width: 1024px)";
 const Sidebar: FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { mobileOpen, toggleMobile } = useSidebar();
+  const [tagsOpen, setTagsOpen] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -33,10 +35,11 @@ const Sidebar: FC = () => {
 
   const iconSize = { width: "1rem", height: "1rem" };
   const routes: ItemProps[] = [
+    { label: "Home", icon: <House style={iconSize} />, path: "/dashboard/home", id: "home" },
     { label: "Posts", icon: <FileText style={iconSize} />, path: "/dashboard/posts", id: "posts" },
     { label: "Categories", icon: <ListTree style={iconSize} />, path: "/dashboard/categories", id: "categories" },
     { label: "Series", icon: <Layers style={iconSize} />, path: "/dashboard/series", id: "series" },
-    { label: "Tags", icon: <Tags style={iconSize} />, path: "/dashboard/tags", id: "tags" },
+    { label: "SEO", icon: <Search style={iconSize} />, path: "/dashboard/seo", id: "seo" },
   ];
 
   return (
@@ -71,8 +74,15 @@ const Sidebar: FC = () => {
           {routes.map((route) => (
             <Item {...route} key={route.id} />
           ))}
+          <li>
+            <button type="button" className={styles.navButton} onClick={() => setTagsOpen(true)}>
+              <Tags style={iconSize} />
+              Tags
+            </button>
+          </li>
         </ul>
       </div>
+      <TagsDialog open={tagsOpen} onOpenChange={setTagsOpen} />
     </>
   );
 };

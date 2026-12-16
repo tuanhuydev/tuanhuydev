@@ -1,6 +1,7 @@
 import PostsPage from "@resources/landing/PostsPage";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
+import { getSettings } from "server/actions/metaActions";
 import { getCategories } from "server/actions/categoryActions";
 import { getAllSeries } from "server/actions/seriesActions";
 
@@ -11,13 +12,13 @@ interface PageProps {
   searchParams: Promise<{ category?: string; series?: string }>;
 }
 
-const DEFAULT_DESCRIPTION = "Thoughts on software engineering, career growth, and building things that matter.";
-
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { category, series } = await searchParams;
 
   let title = "Posts | tuanhuydev";
-  let description = DEFAULT_DESCRIPTION;
+  const settings = await getSettings();
+  const index = settings["seo.allowIndexing"] === "true";
+  let description = settings["seo.postsDescription"];
   let canonicalPath = "/posts";
 
   if (category) {
@@ -55,7 +56,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       description,
     },
     alternates: { canonical: `${BASE_URL}${canonicalPath}` },
-    robots: { index: true, follow: true },
+    robots: { index, follow: index },
   };
 }
 

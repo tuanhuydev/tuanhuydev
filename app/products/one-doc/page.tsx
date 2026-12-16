@@ -1,8 +1,9 @@
+import { getSettings } from "../../../server/actions/metaActions";
 import { FileText, Grid2x2, Laptop, Monitor, Share2 } from "lucide-react";
 import styles from "./onedoc.module.css";
 import SiteFooter from "@resources/landing/components/SiteFooter";
 import ThemeToggle from "@resources/landing/components/ThemeToggle";
-import { BASE_URL, ONEDOC_DOWNLOAD_URL } from "lib/commons/constants/base";
+import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -28,11 +29,11 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-static";
 
-const downloads = {
-  macArm: `${ONEDOC_DOWNLOAD_URL}/One-Doc-1.0.0-mac-arm64.dmg`,
-  macX64: `${ONEDOC_DOWNLOAD_URL}/One-Doc-1.0.0-mac-x64.dmg`,
-  windows: `${ONEDOC_DOWNLOAD_URL}/One-Doc-Setup-1.0.0-windows-x64.exe`,
-};
+const getDownloads = (folder: string) => ({
+  macArm: `${folder}/One-Doc-1.0.0-mac-arm64.dmg`,
+  macX64: `${folder}/One-Doc-1.0.0-mac-x64.dmg`,
+  windows: `${folder}/One-Doc-Setup-1.0.0-windows-x64.exe`,
+});
 
 const iconProps = { size: 22, "aria-hidden": true };
 
@@ -52,7 +53,9 @@ const Figure = ({
   </figure>
 );
 
-export default function OneDocPage() {
+export default async function OneDocPage() {
+  const downloads = getDownloads((await getSettings())["app.oneDocDownloadUrl"].replace(/\/$/, ""));
+
   return (
     <div className={styles.page}>
       <a className={styles.skip} href="#main">

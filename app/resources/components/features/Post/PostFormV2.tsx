@@ -5,6 +5,7 @@ import { FormInput, InputType } from "../../formV2/FormInput";
 import { FormMultiSelect } from "../../formV2/FormMultiSelect";
 import { FormRichText } from "../../formV2/FormRichText";
 import { FormSelect, SelectOption } from "../../formV2/FormSelect";
+import TagsDialog from "../Tag/TagsDialog";
 import styles from "./PostFormV2.module.css";
 import { Post } from "@app/resources/types/post.types";
 import { getAuthHeaders } from "@lib/utils/apiClient";
@@ -61,6 +62,7 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
 
   const hasPost = !!post;
   const currentTitle = watch("title");
@@ -80,7 +82,8 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
         categoryId: post.categoryId ?? NO_CATEGORY,
         seriesId: post.seriesId ?? NO_SERIES,
         tagIds: post.tagIds ?? [],
-      });
+        // A refresh (after saving, or from the tags popup) must not discard unsaved typing.
+      }, { keepDirtyValues: true });
     }
   }, [post, reset]);
 
@@ -166,6 +169,10 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
         </div>
         <div className={styles.field}>
           <FormMultiSelect label="tags" name="tagIds" control={control} options={tags} placeholder="Select tags..." />
+          <Button type="button" variant="link" size="sm" onClick={() => setTagsOpen(true)}>
+            Manage tags
+          </Button>
+          <TagsDialog open={tagsOpen} onOpenChange={setTagsOpen} />
         </div>
         <div className={styles.field}>
           <FormRichText control={control} name="content" label="Content" placeholder="Content detail" />

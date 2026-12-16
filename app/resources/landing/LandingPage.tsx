@@ -1,4 +1,5 @@
 import { ArrowRight, Github, Linkedin, Mail } from "lucide-react";
+import { getSettings } from "../../../server/actions/metaActions";
 import BlogSection from "./components/BlogSection";
 import ProductsMenu from "./components/ProductsMenu";
 import { ScrollFadeObserver } from "./components/ScrollFadeObserver";
@@ -12,7 +13,9 @@ const SkillsSection = dynamic(() => import("./components/SkillsSection"));
 const CareerSection = dynamic(() => import("./components/CareerSection"));
 const SiteFooter = dynamic(() => import("./components/SiteFooter"));
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const s2Url = (await getSettings())["app.s2Url"];
+
   return (
     <div className={styles.landing}>
       <ScrollFadeObserver />
@@ -29,7 +32,7 @@ export default function LandingPage() {
         <Link className={styles.navLink} href="#skills">
           Skills
         </Link>
-        <ProductsMenu />
+        <ProductsMenu s2Url={s2Url} />
         <Link className={styles.navLink} href="/posts">
           Posts
         </Link>
