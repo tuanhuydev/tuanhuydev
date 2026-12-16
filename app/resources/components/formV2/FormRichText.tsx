@@ -1,4 +1,4 @@
-import { MDXEditor } from "../common/MDXEditor";
+import Loader from "../common/Loader";
 import styles from "./FormRichText.module.css";
 import {
   Control,
@@ -9,6 +9,9 @@ import {
   Path,
   UseFormStateReturn,
 } from "react-hook-form";
+import dynamic from "next/dynamic";
+
+const OdxEditor = dynamic(() => import("../common/OdxEditor"), { ssr: false, loading: () => <Loader /> });
 
 export interface FormInputProps<TFieldValues extends FieldValues> {
   label?: string;
@@ -40,7 +43,7 @@ export const FormRichText = <TFieldValues extends FieldValues>({
     return (
       <div className={styles.wrapper}>
         {label && <label className={styles.label}>{label}</label>}
-        <MDXEditor value={field.value} disabled={isDisabled} onChange={handleChange} />
+        <OdxEditor value={field.value} disabled={isDisabled} onChange={handleChange} />
       </div>
     );
   };

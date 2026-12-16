@@ -4,7 +4,6 @@ import { PostDocument } from "@server/mongo/post.document";
 type PostConstructorInput = {
   title: string;
   content: string;
-  thumbnail?: string;
   publishedAt: ISODateString | null;
   createdAt: ISODateString;
   updatedAt: ISODateString;
@@ -21,7 +20,6 @@ export type PostJSON = {
   id?: string;
   title: string;
   content: string;
-  thumbnail?: string;
   publishedAt: ISODateString | null;
   createdAt: ISODateString;
   updatedAt: ISODateString;
@@ -39,7 +37,6 @@ export class PostModel {
 
   public title: string;
   public content: string;
-  public thumbnail?: string;
   public createdAt: ISODateString;
   public updatedAt: ISODateString;
   public publishedAt: ISODateString | null;
@@ -56,7 +53,6 @@ export class PostModel {
     this.title = input.title;
 
     this.content = input.content;
-    this.thumbnail = input.thumbnail;
     this.publishedAt = input.publishedAt;
 
     this.slug = input.slug;
@@ -76,7 +72,6 @@ export class PostModel {
       {
         title: doc.title,
         content: doc.content,
-        thumbnail: doc.thumbnail,
         publishedAt: doc.publishedAt,
         slug: doc.slug,
         authorId: doc?.authorId && doc?.authorId?.toHexString ? doc.authorId.toHexString() : null,
@@ -97,7 +92,6 @@ export class PostModel {
       id: this._id,
       title: this.title,
       content: this.content,
-      thumbnail: this.thumbnail,
       publishedAt: this.publishedAt,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,

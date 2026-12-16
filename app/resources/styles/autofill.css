@@ -1,0 +1,76 @@
+/*
+ * Keeps browser autofill transparent, so a field shows its own surface instead
+ * of the blue/yellow/white fill the browser paints. Global on purpose: it also
+ * covers every page.
+ *
+ *
+ * Chromium and Safari force the autofill background with UA priority, so it
+ * cannot be overridden, only postponed (see --autofill-paint-delay below).
+ * Clipping the background to the text is the second guard (Edge): the UA does
+ * not force background-clip, so any fill it does paint stays behind the
+ * glyphs. One rule per selector, because a single unknown pseudo-class in a
+ * comma list invalidates the whole rule.
+ */
+
+:root {
+  /*
+   * How long the browser's autofill colours are held back. Autofill styles
+   * cannot be overridden, but a transition can delay them: the field keeps its
+   * own colours until the delay runs out. 600000s is about 7 days, far longer
+   * than any page stays open, so the browser's colours never show. Any value
+   * that outlasts a session works; a short one would let the fill reappear.
+   */
+  --autofill-paint-delay: 600000s;
+
+  /*
+   * Every property the browser recolours on autofill. Each one changes
+   * instantly (0s), but only after the delay above. Add a property here, not
+   * in the rules below.
+   */
+  --autofill-transition:
+    background-color 0s linear var(--autofill-paint-delay),
+    color 0s linear var(--autofill-paint-delay),
+    -webkit-text-fill-color 0s linear var(--autofill-paint-delay);
+}
+
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: currentcolor !important;
+  caret-color: currentcolor !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  filter: none;
+  transition: var(--autofill-transition) !important;
+}
+
+input:autofill,
+textarea:autofill,
+select:autofill {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: currentcolor !important;
+  caret-color: currentcolor !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  filter: none;
+  transition: var(--autofill-transition) !important;
+}
+
+input:-moz-autofill,
+textarea:-moz-autofill,
+select:-moz-autofill {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: currentcolor !important;
+  caret-color: currentcolor !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  filter: none;
+  transition: var(--autofill-transition) !important;
+}

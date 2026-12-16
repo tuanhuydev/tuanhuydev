@@ -70,15 +70,18 @@ export class PostController {
 
   async update(request: NextRequest, { id }: { id: string }) {
     const body = (await request.json()) as UpdatePostDTO;
-    if (body?.slug) {
-      body.slug = transformTextToDashed(body.slug);
-    }
     if (!id || !body) throw new BadRequestError();
 
     const network = new Network(request);
     try {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
+
+      // Normalise only a slug that was actually edited: existing ones may contain capitals, and
+      // rewriting them on an unrelated save would change the post's URL.
+      if (body.slug && body.slug !== (await postService.getOnePost(id))?.slug) {
+        body.slug = transformTextToDashed(body.slug);
+      }
 
       const updated = await postService.updatePost(id, body);
       revalidateTag("posts", "max");

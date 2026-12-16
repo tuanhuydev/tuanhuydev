@@ -59,8 +59,10 @@
   top: 50%;
   z-index: 50;
   display: grid;
-  width: 100%;
+  width: calc(100% - 2rem);
   max-width: 32rem;
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   transform: translate(-50%, -50%);
   gap: 1rem;
   border: 1px solid hsl(var(--border));

@@ -31,7 +31,7 @@ export function MermaidDialog({ open, onOpenChange, code, onCodeChange, onSubmit
               <Label htmlFor="mermaidCode">Diagram Code</Label>
               <textarea
                 id="mermaidCode"
-                className="min-h-[200px] w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-mono"
+                className="min-h-[200px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-800"
                 placeholder="graph TD&#10;    A[Start] --> B[Process]&#10;    B --> C[End]"
                 value={code}
                 onChange={(e) => onCodeChange(e.target.value)}
@@ -43,7 +43,7 @@ export function MermaidDialog({ open, onOpenChange, code, onCodeChange, onSubmit
                   href="https://mermaid.js.org/intro/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 hover:underline">
+                  className="text-blue-600 hover:underline dark:text-blue-400">
                   Mermaid syntax
                 </a>
               </p>

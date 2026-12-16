@@ -1,0 +1,1455 @@
+/* Node styles for the One Doc block editor, extracted from onedoc's renderer/src/styles/global.css.
+   Tokens are renamed to --oe-* so they cannot collide with the site's own variables. */
+:root {
+  --oe-chrome-bg: #f3f3f4;
+  --oe-chrome-border: #dcdcdf;
+  --oe-accent: #2563eb;
+  --oe-accent-soft: #e8edfc;
+  --oe-selection-bg: #cfe2ff;
+  --oe-text-primary: #1f2024;
+  --oe-text-muted: #6b6f76;
+  --oe-page-bg: #ffffff;
+  --oe-heading-sub: #434343;
+  --oe-heading-minor: #666666;
+  --oe-page-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  --oe-chrome-bg: #202124;
+  --oe-chrome-border: #35363a;
+  --oe-accent: #6d9bff;
+  --oe-accent-soft: #28334f;
+  --oe-selection-bg: #3a5a99;
+  --oe-text-primary: #e7e8ea;
+  --oe-text-muted: #96989e;
+  --oe-page-bg: #2a2b2f;
+  --oe-heading-sub: #d3d5d9;
+  --oe-heading-minor: #aeb0b6;
+  --oe-page-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.ob-root,
+.ob-handles,
+.ob-menu,
+.ob-slash,
+.ob-bubble {
+  --ob-bg: var(--oe-page-bg);
+  --ob-text: var(--oe-text-primary);
+  --ob-muted: var(--oe-text-muted);
+  --ob-border: var(--oe-chrome-border);
+  --ob-accent: var(--oe-accent);
+  --ob-accent-soft: var(--oe-accent-soft);
+}
+
+.editor-input ::selection,
+.editor-input::selection {
+  background: var(--oe-selection-bg);
+  color: inherit;
+}
+
+.editor-placeholder {
+  position: absolute;
+  top: 96px;
+  left: 96px;
+  color: var(--oe-text-muted);
+  pointer-events: none;
+  user-select: none;
+  font-size: 15px;
+}
+
+/* ---------- Lexical content node styles ---------- */
+
+.editor-paragraph {
+  margin: 0;
+}
+
+/* Heading styles follow Google Docs: regular weight, 1.15 line spacing,
+   space above/below in points. */
+.editor-heading-h1,
+.editor-heading-h2,
+.editor-heading-h3,
+.editor-heading-h4,
+.editor-heading-h5,
+.editor-heading-h6 {
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.editor-heading-h1 {
+  font-size: 20pt;
+  margin: 20pt 0 6pt;
+}
+.editor-heading-h2 {
+  font-size: 16pt;
+  margin: 18pt 0 6pt;
+}
+.editor-heading-h3 {
+  font-size: 14pt;
+  margin: 16pt 0 4pt;
+  color: var(--oe-heading-sub);
+}
+.editor-heading-h4 {
+  font-size: 12pt;
+  margin: 14pt 0 4pt;
+  color: var(--oe-heading-minor);
+}
+.editor-heading-h5 {
+  font-size: 11pt;
+  margin: 12pt 0 4pt;
+  color: var(--oe-heading-minor);
+}
+.editor-heading-h6 {
+  font-size: 11pt;
+  margin: 12pt 0 4pt;
+  color: var(--oe-heading-minor);
+  font-style: italic;
+}
+
+.editor-quote {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--oe-chrome-border);
+  color: var(--oe-text-muted);
+  font-style: italic;
+}
+
+.editor-list-ul,
+.editor-list-ol {
+  margin: 0;
+  padding-left: 36px;
+}
+
+.editor-listitem {
+  margin-bottom: 0;
+}
+
+.editor-nested-listitem {
+  list-style: none;
+}
+
+.editor-link {
+  color: var(--oe-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.editor-text-bold {
+  font-weight: 700;
+}
+
+.editor-text-italic {
+  font-style: italic;
+}
+
+.editor-text-underline {
+  text-decoration: underline;
+}
+
+.editor-text-strikethrough {
+  text-decoration: line-through;
+}
+
+.editor-text-underline-strikethrough {
+  text-decoration: underline line-through;
+}
+
+.editor-text-code {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  /* Translucent so a selection reads through it; --chrome-bg is darker than the
+     page in dark mode and showed up as black boxes. */
+  background: color-mix(in srgb, var(--oe-text-primary) 10%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.editor-code {
+  display: block;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  background: var(--oe-chrome-bg);
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+
+/* ---------- Checklist ---------- */
+
+/* A checklist has no bullets, so drop the list indent (the checkbox gutter on each
+   row provides it). Nested checklists get one gutter of indent per level. */
+.editor-list-ul:has(> .editor-listitem-unchecked, > .editor-listitem-checked) {
+  padding-left: 0;
+}
+
+.editor-nested-listitem > .editor-list-ul:has(> .editor-listitem-unchecked, > .editor-listitem-checked) {
+  padding-left: 26px;
+}
+
+.editor-listitem-unchecked,
+.editor-listitem-checked {
+  list-style: none;
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 0;
+  outline: none;
+}
+
+/* Checkbox: 14px box vertically centred on the first text line (line-height 1.4). */
+.editor-listitem-unchecked::before,
+.editor-listitem-checked::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.7em - 7px);
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--oe-chrome-border);
+  border-radius: 3px;
+  background: var(--oe-page-bg);
+  cursor: pointer;
+}
+
+.editor-listitem-checked::before {
+  background: var(--oe-accent);
+  border-color: var(--oe-accent);
+}
+
+.editor-listitem-checked::after {
+  /* Same box as the checkbox, with a check drawn symmetrically inside it so it
+     sits dead centre (a rotated border "L" drifts right and up). */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.7em - 7px);
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.8 7.2l2.2 2.2 4.2-4.4'/%3E%3C/svg%3E")
+    center / 14px 14px no-repeat;
+  pointer-events: none;
+}
+
+.editor-listitem-checked {
+  color: var(--oe-text-muted);
+  text-decoration: line-through;
+}
+
+/* ---------- Table ---------- */
+
+.editor-table {
+  border-collapse: collapse;
+  margin: 0 0 16px;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.editor-table-cell {
+  border: 1px solid var(--oe-chrome-border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 60px;
+  /* Fixed layout + narrow columns: wrap long tokens (ids, paths, code)
+     instead of letting them spill into neighbouring cells. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.editor-table-cell-header {
+  /* <th> is bold by default in browsers. Bold must come only from the text's
+     own format, otherwise a header cell can never be un-bolded. */
+  font-weight: 400;
+  border: 1px solid var(--oe-chrome-border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 60px;
+  overflow-wrap: anywhere;
+}
+
+.editor-input.is-col-resize,
+.editor-input.is-col-resize * {
+  cursor: col-resize;
+}
+
+body.is-col-resizing,
+body.is-col-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+.editor-table-selected {
+  outline: 2px solid var(--oe-accent);
+}
+
+.editor-table-cell-selected {
+  background: var(--oe-accent-soft);
+  caret-color: transparent;
+}
+
+/* While cells are selected the cell highlight is the selection; hide the
+   native text highlight so the two don't stack into patchy boxes. */
+.editor-table-selection *::selection {
+  background: transparent;
+}
+
+/* ---------- Link dialog ---------- */
+
+.link-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.link-dialog {
+  width: 360px;
+  max-width: calc(100vw - 48px);
+  background: var(--oe-page-bg);
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.link-dialog-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oe-text-primary);
+}
+
+.link-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--oe-text-muted);
+}
+
+.link-dialog-field input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 7px;
+  background: var(--oe-chrome-bg);
+  color: var(--oe-text-primary);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.link-dialog-field input:focus {
+  outline: none;
+  border-color: var(--oe-accent);
+  background: var(--oe-page-bg);
+}
+
+.link-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.link-dialog-actions-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.link-dialog-button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 7px;
+  background: var(--oe-chrome-bg);
+  color: var(--oe-text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.link-dialog-button:hover {
+  background: var(--oe-accent-soft);
+}
+
+.link-dialog-button.is-primary {
+  background: var(--oe-accent);
+  border-color: var(--oe-accent);
+  color: #fff;
+}
+
+.link-dialog-button.is-primary:hover {
+  opacity: 0.9;
+}
+
+.link-dialog-button.is-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.link-dialog-button.is-danger {
+  border-color: transparent;
+  background: transparent;
+  color: #e5484d;
+  padding-left: 0;
+}
+
+.link-dialog-button.is-danger:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+/* ---------- Diagram node (cards + connectors) ---------- */
+
+.diagram-node-wrapper {
+  margin: 12px 0;
+}
+
+.diagram-node {
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--oe-chrome-bg);
+  user-select: none;
+}
+
+.diagram-node.is-connect-mode .diagram-canvas {
+  cursor: crosshair;
+}
+
+.diagram-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--oe-page-bg);
+  border-bottom: 1px solid var(--oe-chrome-border);
+}
+
+.diagram-toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 6px;
+  background: var(--oe-chrome-bg);
+  color: var(--oe-text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.diagram-toolbar-btn:hover:not(:disabled) {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+}
+
+.diagram-toolbar-btn.is-active {
+  background: var(--oe-accent);
+  color: #fff;
+}
+
+.diagram-toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.diagram-toolbar-hint {
+  font-size: 12px;
+  color: var(--oe-text-muted);
+  margin-left: 4px;
+}
+
+.diagram-canvas {
+  position: relative;
+  background: var(--oe-page-bg);
+  background-image: radial-gradient(circle, var(--oe-chrome-border) 1px, transparent 1px);
+  background-size: 18px 18px;
+  overflow: auto;
+}
+
+.diagram-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.diagram-connection {
+  stroke: var(--oe-text-muted);
+  stroke-width: 2;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.diagram-connection.is-selected {
+  stroke: var(--oe-accent);
+  stroke-width: 2.5;
+}
+
+.diagram-arrow-head {
+  fill: var(--oe-text-muted);
+}
+
+.diagram-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1.5px solid var(--oe-chrome-border);
+  border-radius: 8px;
+  background: var(--oe-page-bg);
+  box-shadow: var(--oe-page-shadow);
+  cursor: grab;
+  text-align: center;
+}
+
+.diagram-card:active {
+  cursor: grabbing;
+}
+
+.diagram-card.is-selected {
+  border-color: var(--oe-accent);
+  box-shadow: 0 0 0 2px var(--oe-accent-soft);
+}
+
+.diagram-card.is-pending {
+  border-color: var(--oe-accent);
+  border-style: dashed;
+}
+
+.diagram-card-text {
+  font-size: 13px;
+  color: var(--oe-text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diagram-card-input {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--oe-text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  text-align: center;
+  cursor: text;
+}
+
+/* ---------- Diagram: save button + view (non-editing) mode ---------- */
+
+.diagram-toolbar-save {
+  background: var(--oe-accent);
+  color: #fff;
+}
+
+.diagram-toolbar-save:hover {
+  background: var(--oe-accent);
+  opacity: 0.9;
+}
+
+/* Read-only diagram: always sits on its own panel; hover only reveals Edit. */
+.diagram-node-view {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--oe-chrome-border);
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--oe-page-bg);
+  padding: 4px;
+  overflow: hidden;
+}
+
+.diagram-view-outer {
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.diagram-view-canvas {
+  position: relative;
+  transform-origin: top left;
+}
+
+.diagram-card.is-view {
+  cursor: default;
+}
+
+.diagram-edit-overlay-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 6px;
+  background: var(--oe-page-bg);
+  color: var(--oe-text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--oe-page-shadow);
+}
+
+.diagram-node-view:hover .diagram-edit-overlay-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.diagram-edit-overlay-btn:hover {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+}
+
+/* ---------- Diagram template picker ---------- */
+
+.diagram-template-menu {
+  grid-template-columns: 1fr;
+  min-width: 120px;
+}
+
+.diagram-template-option {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--oe-text-primary);
+  cursor: pointer;
+}
+
+.diagram-template-option:hover {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+}
+
+/* ---------- Diagram: right-aligned actions, full screen, context menu ---------- */
+
+.diagram-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.diagram-toolbar-icon {
+  padding: 0 7px;
+}
+
+.diagram-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.diagram-fullscreen-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+
+.diagram-fullscreen-panel .diagram-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+.diagram-fullscreen-panel.is-connect-mode .diagram-canvas {
+  cursor: crosshair;
+}
+
+.diagram-fullscreen-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: 12px;
+  color: var(--oe-text-muted);
+}
+
+.diagram-context-menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 170px;
+  padding: 4px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 8px;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.diagram-context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--oe-text-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diagram-context-item:hover {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+}
+
+.diagram-context-item.is-danger:hover {
+  background: rgba(220, 38, 38, 0.12);
+  color: #ef4444;
+}
+
+.diagram-context-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--oe-chrome-border);
+}
+
+/* ---------- Diagram editor (v2: tools, style panel, zoom) ---------- */
+
+:root {
+  --diagram-ink: var(--oe-text-primary);
+}
+
+.diagram-view-svg {
+  display: block;
+  overflow: visible;
+}
+
+.diagram-view-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  font-size: 12px;
+  color: var(--oe-text-muted);
+}
+
+.diagram-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: hidden;
+}
+
+.diagram-label.is-top {
+  justify-content: flex-start;
+  padding-top: 10px;
+  font-weight: 600;
+}
+
+.diagram-label.is-free {
+  display: block;
+  padding: 0;
+  text-align: left;
+  white-space: pre;
+  overflow: visible;
+}
+
+.diagram-label.is-chip {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--oe-page-bg);
+  white-space: pre;
+}
+
+.diagram-sticky {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+
+.diagram-node-editing {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.diagram-node-editing .diagram-toolbar {
+  flex: none;
+}
+
+.diagram-node-editing .diagram-stage {
+  flex: 1;
+  min-height: 0;
+}
+
+.diagram-toolbar {
+  position: relative;
+  z-index: 3;
+  border-radius: 10px 10px 0 0;
+}
+
+.diagram-toolbar-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.diagram-templates {
+  position: relative;
+}
+
+.diagram-templates-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 8px;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.diagram-stage {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  background-color: var(--oe-page-bg);
+  background-image: radial-gradient(circle, var(--oe-chrome-border) 1px, transparent 1px);
+  border-radius: 0 0 10px 10px;
+  user-select: none;
+  touch-action: none;
+  cursor: default;
+}
+
+.diagram-stage.tool-hand {
+  cursor: grab;
+}
+.diagram-stage.tool-hand:active {
+  cursor: grabbing;
+}
+.diagram-stage.tool-rectangle,
+.diagram-stage.tool-diamond,
+.diagram-stage.tool-ellipse,
+.diagram-stage.tool-arrow,
+.diagram-stage.tool-line,
+.diagram-stage.tool-freedraw,
+.diagram-stage.tool-sticky,
+.diagram-stage.is-connecting {
+  cursor: crosshair;
+}
+.diagram-stage.tool-text {
+  cursor: text;
+}
+.diagram-stage.tool-eraser {
+  cursor: cell;
+}
+
+.diagram-stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.diagram-stage-svg * {
+  pointer-events: none;
+}
+
+.diagram-overlay-box,
+.diagram-overlay-member,
+.diagram-overlay-pending {
+  fill: none;
+  stroke: var(--oe-accent);
+  stroke-width: 1;
+}
+
+.diagram-overlay-member {
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+
+.diagram-overlay-pending {
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.diagram-overlay-handle {
+  fill: var(--oe-page-bg);
+  stroke: var(--oe-accent);
+  stroke-width: 1.5;
+}
+
+.diagram-overlay-marquee {
+  fill: var(--oe-accent-soft);
+  fill-opacity: 0.5;
+  stroke: var(--oe-accent);
+  stroke-width: 1;
+}
+
+.diagram-text-editor {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: 1px dashed var(--oe-accent);
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Floating tool palette */
+.diagram-palette {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 10px;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  max-width: calc(100% - 20px);
+  overflow-x: auto;
+}
+
+.diagram-palette-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--oe-text-primary);
+  cursor: pointer;
+}
+
+.diagram-palette-btn:hover {
+  background: var(--oe-accent-soft);
+}
+
+.diagram-palette-btn.is-active {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+}
+
+.diagram-palette-key {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 8px;
+  color: var(--oe-text-muted);
+}
+
+.diagram-palette-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--oe-chrome-border);
+  flex: none;
+}
+
+/* Left style panel */
+.diagram-style-panel {
+  position: absolute;
+  top: 58px;
+  left: 10px;
+  bottom: 54px;
+  z-index: 5;
+  width: 184px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 10px;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  height: fit-content;
+  max-height: calc(100% - 112px);
+}
+
+.diagram-style-panel section + section {
+  margin-top: 10px;
+}
+
+.diagram-style-panel h4 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--oe-text-muted);
+}
+
+.diagram-swatch-row,
+.diagram-option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.diagram-swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 5px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.diagram-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--oe-accent);
+}
+
+.diagram-swatch.is-auto {
+  background: var(--diagram-ink);
+}
+
+.diagram-swatch.is-transparent {
+  background-color: #fff;
+  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%),
+    linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+.diagram-swatch.is-custom {
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+}
+
+.diagram-swatch.is-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.diagram-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: var(--oe-page-bg);
+  color: var(--oe-text-primary);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.diagram-option:hover {
+  background: var(--oe-accent-soft);
+}
+
+.diagram-option.is-active {
+  background: var(--oe-accent-soft);
+  color: var(--oe-accent);
+  box-shadow: inset 0 0 0 1px var(--oe-accent);
+}
+
+.diagram-option-line {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.diagram-option-line.is-dashed {
+  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+}
+
+.diagram-option-line.is-dotted {
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px);
+}
+
+.diagram-option-edge {
+  width: 13px;
+  height: 13px;
+  border: 1.5px dashed currentColor;
+  border-right: none;
+  border-bottom: none;
+}
+
+.diagram-option-edge.is-sharp {
+  border-style: solid;
+}
+
+.diagram-option-edge.is-round {
+  border-style: solid;
+  border-top-left-radius: 6px;
+}
+
+.diagram-range {
+  width: 100%;
+  accent-color: var(--oe-accent);
+}
+
+/* Bottom-left zoom + undo */
+.diagram-zoom {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+
+.diagram-zoom-group {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 8px;
+  background: var(--oe-chrome-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.diagram-zoom-group button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--oe-text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.diagram-zoom-group button:hover:not(:disabled) {
+  background: var(--oe-accent-soft);
+}
+
+.diagram-zoom-group button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.diagram-zoom-value {
+  min-width: 48px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagram-context-key {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--oe-text-muted);
+}
+
+.diagram-fullscreen-panel .diagram-stage {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+}
+
+/* ---- Images in documents ---- */
+.image-node-wrapper {
+  display: inline;
+}
+.image-node {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  vertical-align: bottom;
+}
+.image-node img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  cursor: default;
+}
+.image-node.is-selected img {
+  outline: 2px solid var(--oe-accent);
+  outline-offset: 1px;
+}
+.image-resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  background: var(--oe-accent);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: nwse-resize;
+}
+
+/* ---------- Whole-block selection (diagram, code block, table) ---------- */
+
+.diagram-node-view.is-block-selected {
+  outline: 2px solid var(--oe-accent);
+  outline-offset: 2px;
+}
+
+.editor-code.block-selected,
+table.editor-table.block-selected {
+  outline: 2px solid var(--oe-accent);
+  outline-offset: 2px;
+}
+
+.block-grip {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 6px;
+  background: var(--oe-page-bg);
+  color: var(--oe-text-muted);
+  cursor: pointer;
+}
+
+.block-grip:hover {
+  color: var(--oe-accent);
+  border-color: var(--oe-accent);
+}
+
+/* ---------- Table row / column handles ---------- */
+
+.table-handles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.table-handle {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 6px;
+  background: var(--oe-page-bg);
+  color: var(--text-secondary, var(--oe-text-muted));
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.table-handle.is-row {
+  width: 12px;
+  height: 26px;
+}
+
+.table-handle.is-col {
+  width: 26px;
+  height: 12px;
+}
+
+.table-handle:hover,
+.table-handle.is-active {
+  color: var(--oe-text-primary);
+  background: var(--oe-chrome-bg);
+  border-color: var(--oe-accent);
+}
+
+.block-grip[data-tip]:hover::after,
+.table-handle[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #1f2024;
+  color: #f1f2f4;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: var(--oe-page-shadow);
+  pointer-events: none;
+}
+
+.table-handle-highlight {
+  position: fixed;
+  background: color-mix(in srgb, var(--oe-accent) 14%, transparent);
+  border: 1px solid var(--oe-accent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.table-handle-drop {
+  position: fixed;
+  background: var(--oe-accent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.table-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 200px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--oe-page-bg);
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 12px;
+  box-shadow: var(--oe-page-shadow);
+  pointer-events: auto;
+}
+
+.table-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--oe-text-primary);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.table-menu-item:hover {
+  background: var(--oe-chrome-bg);
+}
+
+.table-menu-item.is-danger:hover {
+  color: #c0392b;
+}
+
+body.is-table-dragging,
+body.is-table-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+@media print {
+  .table-handles {
+    display: none;
+  }
+}
+
+/* While the whole-table menu is open it is the only table UI. */
+body:has([data-block-menu]) .table-handles,
+body:has([data-block-menu]) .block-grip::after {
+  display: none;
+}
+
+/* ---------- Private block ---------- */
+
+/* Takes no vertical space (no padding, an absolutely placed tag) so a paged
+   document paginates exactly as its export does. */
+.editor-private {
+  --private-accent: #d97706;
+  position: relative;
+  padding-left: 12px;
+  border-left: 3px solid var(--private-accent);
+  background: color-mix(in srgb, var(--private-accent) 7%, transparent);
+  border-radius: 0 4px 4px 0;
+}
+
+.editor-private::after {
+  content: "Private";
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--private-accent) 18%, var(--oe-page-bg));
+  color: var(--private-accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dark .editor-private {
+  --private-accent: #f59e0b;
+}
+
+@media print {
+  .editor-private::after {
+    display: none;
+  }
+}
+
+/* The site's base styles (Tailwind preflight, bare `code` rules) strip what the editor relies on. */
+.ob-input .editor-list-ul {
+  list-style: disc;
+}
+
+.ob-input .editor-list-ol {
+  list-style: decimal;
+}
+
+.ob-input .editor-nested-listitem,
+.ob-input .editor-listitem-checked,
+.ob-input .editor-listitem-unchecked {
+  list-style: none;
+}
+
+.ob-input code.editor-code {
+  display: block;
+  color: var(--oe-text-primary);
+  background: var(--oe-chrome-bg);
+}

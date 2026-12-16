@@ -1,0 +1,21 @@
+/* Phone and iOS behaviour, matching mfex-shell. */
+
+html {
+  /* Stop iOS enlarging text when the phone is rotated. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+ * iOS Safari zooms the page into any focused field whose text is smaller than 16px, and does not
+ * zoom back out. Keeping field text at 16px or more on touch screens prevents that without
+ * disabling pinch-to-zoom (which `maximum-scale=1` would do).
+ */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: max(16px, 1em) !important;
+  }
+}

@@ -6,7 +6,8 @@
   flex-direction: column;
   border-right: 1px solid hsl(var(--border));
   background-color: hsl(var(--background));
-  padding: 0.5rem;
+  padding: max(0.5rem, env(safe-area-inset-top, 0px)) 0.5rem max(0.5rem, env(safe-area-inset-bottom, 0px))
+    max(0.5rem, env(safe-area-inset-left, 0px));
   transition: translate 0.3s ease-in;
 }
 

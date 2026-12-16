@@ -18,20 +18,6 @@
   }
 }
 
-.thumbnail {
-  position: relative;
-  width: 100%;
-  height: 10rem;
-  overflow: hidden;
-  border-top-left-radius: 0.75rem;
-  border-top-right-radius: 0.75rem;
-  background-color: hsl(var(--muted));
-}
-
-.thumbnailImg {
-  object-fit: cover;
-}
-
 .title {
   font-weight: 600;
   font-size: 1.125rem;
