@@ -28,12 +28,19 @@ const Navbar = ({ title, goBack = false, goBackLink, startComponent, endComponen
     const token = localStorage.getItem("accessToken");
     if (!token) return;
     fetch(`${BASE_URL}/api/users/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => (r.ok ? (r.json() as Promise<{ data?: { name?: string; email?: string } }>) : null))
+      .then((r) => {
+        if (r.status === 401) {
+          // The session is over: go to sign in instead of letting every save fail
+          localStorage.removeItem("accessToken");
+          router.replace("/auth/sign-in");
+        }
+        return r.ok ? (r.json() as Promise<{ data?: { name?: string; email?: string } }>) : null;
+      })
       .then((json) => {
         if (json?.data) setCurrentUser(json.data);
       })
       .catch(() => {});
-  }, []);
+  }, [router]);
 
   const signOut = useCallback(async () => {
     try {

@@ -1,9 +1,9 @@
-import { AUTH_URL, isProductionEnv } from "@lib/commons/constants/base";
+import { AUTH_URL } from "@lib/commons/constants/base";
 import BadRequestError from "@lib/commons/errors/BadRequestError";
 import BaseError from "@lib/commons/errors/BaseError";
 import UnauthorizedError from "@lib/commons/errors/UnauthorizedError";
+import { authService } from "@server/services/AuthService";
 import Network from "@server/utils/network";
-import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { ObjectSchema, object, string } from "yup";
 
@@ -40,14 +40,11 @@ class AuthController {
       });
       if (!signInResponse.ok) throw new UnauthorizedError("Authenticate Failed");
 
-      const { accessToken } = (await signInResponse.json()) as { accessToken: string };
+      const tokens = await authService.readSession(signInResponse);
+      const { accessToken } = tokens;
       if (!accessToken) throw new UnauthorizedError("Authenticate Failed");
 
-      (await cookies()).set("jwt", accessToken, {
-        sameSite: "strict",
-        httpOnly: true,
-        secure: isProductionEnv,
-      });
+      await authService.saveSession(tokens);
       return network.successResponse({ accessToken });
     } catch (error) {
       console.error(error);
@@ -57,7 +54,7 @@ class AuthController {
 
   async signOut(request: NextRequest) {
     const network = new Network(request);
-    (await cookies()).delete("jwt");
+    await authService.endSession();
     return network.successResponse({ message: "Sign out successfully" });
   }
 }

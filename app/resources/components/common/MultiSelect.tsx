@@ -22,7 +22,7 @@ interface MultiSelectProps {
   error?: string;
 }
 
-export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
+export const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
   ({ options, value = [], onChange, placeholder = "Select items...", className, disabled, error }, ref) => {
     const [open, setOpen] = React.useState(false);
     const [selected, setSelected] = React.useState<string[]>(value);
@@ -61,14 +61,21 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
 
     return (
       <div className={clsx(styles.wrapper, className)}>
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={(next) => setOpen(next && !disabled)}>
           <PopoverTrigger asChild>
-            <button
+            {/* A div, not a button: the remove buttons inside it cannot be nested in another button */}
+            <div
               ref={ref}
-              type="button"
               role="combobox"
+              tabIndex={disabled ? -1 : 0}
               aria-expanded={open}
-              disabled={disabled}
+              aria-disabled={disabled}
+              onKeyDown={(e) => {
+                // Ignore keys coming from the remove buttons
+                if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                e.preventDefault();
+                setOpen((isOpen) => !isOpen && !disabled);
+              }}
               className={clsx(styles.trigger, !selected.length && styles.triggerEmpty, error && styles.triggerError)}>
               <div className={styles.badgeRow}>
                 {selectedOptions.length > 0 ? (
@@ -78,11 +85,8 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                       <button
                         type="button"
                         className={styles.removeButton}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            handleRemove(option.value, e as unknown as React.MouseEvent);
-                          }
-                        }}
+                        aria-label={`Remove ${option.label}`}
+                        disabled={disabled}
                         onMouseDown={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -97,7 +101,7 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                 )}
               </div>
               <ChevronDown className={styles.chevron} />
-            </button>
+            </div>
           </PopoverTrigger>
           <PopoverContent className={styles.popoverContent} align="start">
             <div className={styles.optionList}>
