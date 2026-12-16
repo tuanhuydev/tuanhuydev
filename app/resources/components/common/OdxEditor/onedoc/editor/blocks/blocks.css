@@ -1,0 +1,634 @@
+/* Block view (.odx / Markdown): Notion-style wide, pageless, block-based editor.
+   Everything here is namespaced `ob-` and imported only by BlocksContentArea, so it can be
+   changed or removed without touching the classic page styles in styles/global.css.
+   Node-level styling (headings, lists, tables, code, images, diagrams, private blocks) still
+   comes from the shared editor-* theme classes; only layout and block chrome live here.
+
+   Portable by design: the block view depends on no global stylesheet. Tokens are `--ob-*`; a
+   host (desktop or web) may set them, and otherwise they fall back to the host's own
+   --page-bg / --text-primary / ... variables, and finally to built-in defaults. Portaled UI
+   (handles, menus, bubble) is outside .ob-root, so it receives the tokens too. */
+
+.ob-root,
+.ob-handles,
+.ob-menu,
+.ob-slash,
+.ob-bubble {
+  --ob-bg: var(--oe-page-bg, #ffffff);
+  --ob-text: var(--oe-text-primary, #1f2024);
+  --ob-muted: var(--oe-text-muted, #6b6f76);
+  --ob-border: var(--oe-chrome-border, #dcdcdf);
+  --ob-accent: var(--oe-accent, #2563eb);
+  --ob-accent-soft: var(--oe-accent-soft, #e8edfc);
+  --ob-surface: var(--ob-bg);
+  --ob-surface-border: var(--ob-border);
+  --ob-block-hover: color-mix(in srgb, var(--ob-text) 4%, transparent);
+  --ob-block-ring: var(--ob-accent);
+  --ob-rail-tick: color-mix(in srgb, var(--ob-muted) 55%, transparent);
+  --ob-rail-tick-active: var(--ob-text);
+  --ob-surface-shadow: 0 4px 24px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.1);
+  font-family: inherit;
+}
+
+.ob-root {
+  --ob-column: 920px; /* readable column inside the full-width page */
+  --ob-gutter: 72px; /* room left of the text for the + / grip handles */
+}
+
+.ob-root {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: var(--ob-bg);
+}
+
+/* ---------- Page ---------- */
+
+.ob-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ob-page {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Two classes beat the classic single-class .editor-input rules without !important. */
+.ob-page .ob-input {
+  width: 100%;
+  max-width: calc(var(--ob-column) + var(--ob-gutter) * 2);
+  margin: 0 auto;
+  min-height: 60vh;
+  padding: 72px var(--ob-gutter) 40vh;
+  box-sizing: border-box;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.ob-placeholder {
+  position: absolute;
+  top: 72px;
+  left: max(var(--ob-gutter), calc((100% - var(--ob-column)) / 2));
+  color: var(--ob-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Each top-level node reads as a block: soft hover tint, full-block selection ring. */
+.ob-input > * {
+  border-radius: 4px;
+  transition: background-color 0.12s ease;
+}
+
+.ob-input > *:hover {
+  background: var(--ob-block-hover);
+}
+
+.ob-input .ob-block-selected {
+  box-shadow: 0 0 0 2px var(--ob-block-ring);
+  background: color-mix(in srgb, var(--ob-block-ring) 8%, transparent);
+}
+
+/* ---------- Block handles (+ and grip) ---------- */
+
+.ob-handles {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+}
+
+.ob-handle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ob-muted);
+  cursor: pointer;
+}
+
+.ob-handle:hover {
+  background: var(--ob-block-hover);
+  color: var(--ob-text);
+}
+
+.ob-handle[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1f2024;
+  color: #f1f2f4;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Menus (block menu, slash menu, selection bubble) ---------- */
+
+.ob-menu,
+.ob-slash,
+.ob-bubble {
+  background: var(--ob-surface);
+  border: 1px solid var(--ob-surface-border);
+  border-radius: 10px;
+  box-shadow: var(--ob-surface-shadow);
+  color: var(--ob-text);
+}
+
+.ob-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 220px;
+  padding: 6px;
+}
+
+.ob-menu-label {
+  padding: 4px 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ob-muted);
+}
+
+.ob-menu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 6px 8px;
+}
+
+.ob-menu-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--ob-surface-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ob-menu-chip:hover {
+  border-color: var(--ob-accent);
+  color: var(--ob-accent);
+}
+
+.ob-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ob-menu-item:hover {
+  background: var(--ob-block-hover);
+}
+
+.ob-menu-item.is-danger {
+  color: #d93025;
+}
+
+/* '/' menu */
+
+.ob-slash {
+  position: relative;
+  z-index: 60;
+  width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  margin-top: 6px;
+}
+
+.ob-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ob-slash-item.is-selected {
+  background: var(--ob-accent-soft);
+}
+
+.ob-slash-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ob-surface-border);
+  border-radius: 8px;
+  color: var(--ob-muted);
+}
+
+.ob-slash-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ob-slash-title {
+  font-size: 14px;
+}
+
+.ob-slash-desc {
+  font-size: 12px;
+  color: var(--ob-muted);
+}
+
+/* Selection bubble */
+
+.ob-bubble {
+  position: fixed;
+  z-index: 55;
+  transform: translate(-50%, calc(-100% - 8px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+}
+
+.ob-bubble-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---------- Right outline rail ---------- */
+
+.ob-rail {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 20;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 14px 12px 24px;
+  max-height: 80%;
+}
+
+.ob-rail-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.ob-tick {
+  display: block;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ob-rail-tick);
+  cursor: pointer;
+}
+
+.ob-tick.level-1 {
+  width: 32px;
+}
+.ob-tick.level-2 {
+  width: 26px;
+}
+.ob-tick.level-3 {
+  width: 20px;
+}
+.ob-tick.level-4,
+.ob-tick.level-5,
+.ob-tick.level-6 {
+  width: 14px;
+}
+
+.ob-tick.is-active {
+  background: var(--ob-rail-tick-active);
+}
+
+.ob-rail-panel {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 260px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--ob-surface);
+  border: 1px solid var(--ob-surface-border);
+  border-radius: 10px;
+  box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-rail:hover .ob-rail-panel,
+.ob-rail:focus-within .ob-rail-panel {
+  display: block;
+}
+
+.ob-rail:hover .ob-rail-ticks,
+.ob-rail:focus-within .ob-rail-ticks {
+  visibility: hidden;
+}
+
+.ob-rail-item {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ob-muted);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ob-rail-item:hover {
+  background: var(--ob-block-hover);
+  color: var(--ob-text);
+}
+
+.ob-rail-item.is-active {
+  color: var(--ob-text);
+  font-weight: 600;
+}
+
+.ob-rail-item.level-2 {
+  padding-left: 18px;
+}
+.ob-rail-item.level-3 {
+  padding-left: 28px;
+}
+.ob-rail-item.level-4,
+.ob-rail-item.level-5,
+.ob-rail-item.level-6 {
+  padding-left: 38px;
+}
+
+/* Hand-off to print: the block chrome never prints. */
+@media print {
+  .ob-handles,
+  .ob-menu,
+  .ob-slash,
+  .ob-bubble,
+  .ob-rail {
+    display: none;
+  }
+}
+
+/* ---------- Bubble controls (self-contained; no dependency on the toolbar's classes) ---------- */
+
+.ob-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ob-text);
+  cursor: pointer;
+}
+
+.ob-btn:hover {
+  background: var(--ob-block-hover);
+}
+
+.ob-btn.is-active {
+  background: var(--ob-accent-soft);
+  color: var(--ob-accent);
+}
+
+.ob-size-value {
+  min-width: 22px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.ob-color-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ob-color-bar {
+  width: 14px;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+}
+
+.ob-color-fill {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ob-border);
+  border-radius: 3px;
+}
+
+.ob-dropdown,
+.ob-popover-root {
+  position: relative;
+}
+
+.ob-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ob-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ob-dropdown-trigger:hover {
+  background: var(--ob-block-hover);
+}
+
+.ob-dropdown-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ob-dropdown-menu,
+.ob-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 70;
+  background: var(--ob-surface);
+  border: 1px solid var(--ob-surface-border);
+  border-radius: 8px;
+  box-shadow: var(--ob-surface-shadow);
+}
+
+.ob-dropdown-menu {
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.ob-dropdown-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ob-dropdown-item:hover,
+.ob-dropdown-item:focus-visible,
+.ob-dropdown-item.is-selected {
+  background: var(--ob-accent-soft);
+}
+
+.ob-popover {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+}
+
+.ob-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ob-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ob-swatch.is-selected {
+  outline: 2px solid var(--ob-accent);
+  outline-offset: 1px;
+}
+
+/* ad-banner: read-only sponsored card (rendered from the blog's ad-banner type) */
+.ad-banner {
+  margin: 12px 0;
+  user-select: none;
+}
+
+.ad-banner-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--ob-border);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ad-banner.is-selected .ad-banner-card {
+  outline: 2px solid var(--ob-accent);
+  outline-offset: 1px;
+}
+
+.ad-banner-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ob-accent-soft);
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.ad-banner-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ad-banner-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ad-banner-tag {
+  align-self: flex-start;
+  padding: 0 8px;
+  border: 1px solid var(--ob-border);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.ad-banner-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ad-banner-desc {
+  font-size: 12px;
+  opacity: 0.75;
+}

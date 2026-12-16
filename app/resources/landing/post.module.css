@@ -28,7 +28,7 @@
 /* ── NAV ── */
 .nav {
   position: fixed;
-  top: 24px;
+  top: calc(24px + env(safe-area-inset-top, 0px));
   left: 50%;
   translate: -50% 0;
   z-index: 100;
@@ -120,31 +120,6 @@
   color: var(--site-fg);
 }
 
-/* ── HERO CARD ── */
-.heroCard {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1200 / 560;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
-  background: var(--site-bg-soft);
-}
-
-.heroCardImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.heroCardOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10, 20, 28, 0.78) 0%, rgba(10, 20, 28, 0.18) 45%, transparent 70%);
-  pointer-events: none;
-}
-
 .heroCardMeta {
   position: absolute;
   bottom: 28px;
@@ -187,7 +162,7 @@ a.tagChip:hover {
   background: rgba(255, 255, 255, 0.4);
 }
 
-/* ── HERO CARD PLACEHOLDER (no thumbnail) ── */
+/* ── HERO CARD ── */
 .heroCardPlaceholder {
   position: relative;
   width: 100%;
@@ -502,7 +477,7 @@ a.tagChip:hover {
   }
 
   .nav {
-    top: 16px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     padding: 7px 7px 7px 16px;
   }
 

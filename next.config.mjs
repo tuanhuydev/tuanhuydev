@@ -25,7 +25,8 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // Security and performance headers for all pages
+        // Security headers for all pages. No Cache-Control here: Next.js already caches hashed assets
+        // for a year, and applying that to pages made browsers keep stale posts and stale forms.
         source: "/((?!api/).*)",
         headers: [
           {
@@ -47,10 +48,6 @@ const nextConfig = {
           {
             key: "X-XSS-Protection",
             value: "1; mode=block",
-          },
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
           },
         ],
       },

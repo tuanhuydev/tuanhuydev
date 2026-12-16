@@ -1,6 +1,7 @@
 import { Post } from "@app/resources/types/post.types";
 import PostDetailPage from "@resources/landing/PostDetailPage";
-import { extractExcerpt, markdownToOdx } from "@tuanhuydev/odx-render";
+import { toOdx } from "@lib/utils/content";
+import { extractExcerpt } from "@tuanhuydev/odx-render";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
   const previousImages = (await parent).openGraph?.images || [];
   const currentPostURL = new URL(`${BASE_URL}/posts/${slug}`);
 
-  const cleanDescription = extractExcerpt(markdownToOdx(post.content));
+  const cleanDescription = extractExcerpt(toOdx(post.content));
 
   const keywordList = [post.title, "tuanhuydev", category?.name, ...postTags.map((tag) => tag.name)].filter(
     Boolean,
@@ -59,7 +60,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       siteName: "tuanhuydev",
       images: [
         {
-          url: post.thumbnail ?? "/assets/images/preview.png",
+          url: "/assets/images/preview.png",
           width: 1200,
           height: 630,
           alt: post.title,
@@ -79,7 +80,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       card: "summary_large_image",
       title: post.title,
       description: cleanDescription,
-      images: [post.thumbnail ?? "/assets/images/preview.png"],
+      images: ["/assets/images/preview.png"],
       creator: "@tuanhuydev",
     },
     alternates: { canonical: currentPostURL },
@@ -139,8 +140,7 @@ export default async function Page(props: PageParams) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: extractExcerpt(markdownToOdx(post.content), 200),
-    image: post.thumbnail ? [post.thumbnail] : undefined,
+    description: extractExcerpt(toOdx(post.content), 200),
     datePublished: post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date(post.createdAt).toISOString(),
     dateModified: new Date(post.updatedAt).toISOString(),
     author: { "@type": "Person", name: "Huy Nguyen Tuan", url: BASE_URL },

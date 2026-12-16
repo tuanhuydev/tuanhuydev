@@ -1,5 +1,6 @@
 import { exportHtmlDocument } from "@tuanhuydev/odx-render/html";
-import { extractExcerpt, markdownToOdx } from "@tuanhuydev/odx-render";
+import { toOdx } from "@lib/utils/content";
+import { extractExcerpt } from "@tuanhuydev/odx-render";
 import { BASE_URL } from "lib/commons/constants/base";
 import { getPostBySlug } from "server/actions/blogActions";
 
@@ -14,10 +15,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   }
 
   const html = exportHtmlDocument(
-    { markdown: post.content },
+    toOdx(post.content),
     {
       title: post.title,
-      description: extractExcerpt(markdownToOdx(post.content)),
+      description: extractExcerpt(toOdx(post.content)),
       canonical: `${BASE_URL}/posts/${slug}`,
       linkTarget: "_blank",
     },

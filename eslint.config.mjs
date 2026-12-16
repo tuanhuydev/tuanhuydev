@@ -19,6 +19,8 @@ export default [
       ".DS_Store",
       "Thumbs.db",
       "next-env.d.ts",
+      // vendored from tuanhuydev/onedoc
+      "app/resources/components/common/OdxEditor/onedoc/**",
     ],
   },
   // TypeScript support

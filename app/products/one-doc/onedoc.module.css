@@ -12,6 +12,7 @@
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 :global(.dark) .page {
@@ -51,7 +52,7 @@
 /* ── NAV ── */
 .nav {
   position: fixed;
-  top: 24px;
+  top: calc(24px + env(safe-area-inset-top, 0px));
   left: 50%;
   translate: -50% 0;
   z-index: 100;

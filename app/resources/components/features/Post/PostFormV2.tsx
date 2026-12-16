@@ -30,7 +30,6 @@ export interface PostFormProps {
 export type PostFormData = {
   title: string;
   slug: string;
-  thumbnail: string;
   content: string;
   publishedAt?: string;
   categoryId: string;
@@ -53,7 +52,6 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
     defaultValues: {
       title: "",
       slug: "",
-      thumbnail: "",
       content: "",
       categoryId: NO_CATEGORY,
       seriesId: NO_SERIES,
@@ -67,16 +65,17 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
   const hasPost = !!post;
   const currentTitle = watch("title");
 
+  // Only new posts derive the slug from the title: re-deriving it on edit would move a published URL.
   useEffect(() => {
+    if (hasPost) return;
     setValue("slug", transformTextToDashed(currentTitle), { shouldDirty: true, shouldValidate: true });
-  }, [currentTitle, setValue]);
+  }, [currentTitle, hasPost, setValue]);
 
   useEffect(() => {
     if (post) {
       reset({
         title: post.title ?? "",
         slug: post.slug ?? "",
-        thumbnail: post.thumbnail ?? "",
         content: post.content ?? "",
         categoryId: post.categoryId ?? NO_CATEGORY,
         seriesId: post.seriesId ?? NO_SERIES,
@@ -157,15 +156,6 @@ export const PostFormV2: React.FC<PostFormProps> = ({ post, categories = [], ser
             label="slug"
             name="slug"
             placeholder="how-to-build-a-solution"
-            type={InputType.TEXT}
-            control={control}
-          />
-        </div>
-        <div className={styles.field}>
-          <FormInput
-            label="thumbnail"
-            name="thumbnail"
-            placeholder="https://..."
             type={InputType.TEXT}
             control={control}
           />

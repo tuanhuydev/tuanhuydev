@@ -16,7 +16,7 @@
 /* ── NAV ── */
 .nav {
   position: fixed;
-  top: 24px;
+  top: calc(24px + env(safe-area-inset-top, 0px));
   left: 50%;
   translate: -50% 0;
   z-index: 100;
@@ -557,7 +557,7 @@
   }
 
   .nav {
-    top: 16px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     padding: 7px 7px 7px 16px;
   }
 

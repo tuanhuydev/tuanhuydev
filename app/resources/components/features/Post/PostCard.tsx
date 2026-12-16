@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, CardContent, CardHeader } from "../../common/Card";
-import BaseImage from "../../content/BaseImage";
 import styles from "./PostCard.module.css";
 import { Post } from "@app/resources/types/post.types";
 import clsx from "clsx";
@@ -16,7 +15,7 @@ export interface PostCardProps {
 }
 
 const PostCard = memo(function PostCard({ post, actions }: PostCardProps) {
-  const { title, thumbnail = "", publishedAt, createdAt } = post;
+  const { title, publishedAt, createdAt } = post;
 
   const Status: JSX.Element = useMemo(() => {
     const isPublished = !!publishedAt;
@@ -31,9 +30,6 @@ const PostCard = memo(function PostCard({ post, actions }: PostCardProps) {
     <Card className={styles.card}>
       {/* Card overlay link — covers the whole card except nested actions */}
       <Link href={`/dashboard/posts/${post.id}`} className={styles.cardOverlay} aria-label={`Edit post: ${title}`} />
-      <div className={styles.thumbnail}>
-        {thumbnail && <BaseImage src={thumbnail} alt={title} fill className={styles.thumbnailImg} />}
-      </div>
       <CardHeader>
         <h3 className={styles.title}>{title}</h3>
       </CardHeader>

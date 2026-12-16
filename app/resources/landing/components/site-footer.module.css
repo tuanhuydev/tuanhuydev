@@ -47,3 +47,8 @@
     gap: 16px;
   }
 }
+
+/* Clear the home indicator. */
+.footer {
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+}

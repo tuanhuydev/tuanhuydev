@@ -5,15 +5,15 @@ import { PostObservers } from "./components/PostObservers";
 import SiteFooter from "./components/SiteFooter";
 import ThemeToggle from "./components/ThemeToggle";
 import styles from "./post.module.css";
+import { toOdx, toPlainMarkdown } from "@lib/utils/content";
 import { readingTime } from "@lib/utils/helper";
 import { CategoryJSON } from "@server/models/category.model";
 import { PostJSON } from "@server/models/post.model";
 import { SeriesJSON } from "@server/models/series.model";
 import "@tuanhuydev/odx-render/styles.css";
-import { extractToc, markdownToOdx } from "@tuanhuydev/odx-render";
+import { extractToc } from "@tuanhuydev/odx-render";
 import { Toc } from "@tuanhuydev/odx-render/react";
 import { format } from "date-fns";
-import Image from "next/image";
 import Link from "next/link";
 
 interface PostDetailPageProps {
@@ -27,9 +27,11 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
   const date = new Date(post.publishedAt || post.createdAt);
   const formattedDate = format(date, "MMMM d, yyyy");
   const updatedDate = format(new Date(post.updatedAt), "MMM d, yyyy");
-  const minutes = readingTime(post.content);
+  const minutes = readingTime(toPlainMarkdown(post.content));
   const categoryLabel = category?.name ?? "Technology";
-  const tocItems = extractToc(markdownToOdx(post.content)).filter((item) => item.level >= 2 && item.level <= 3);
+  const tocItems = extractToc(toOdx(post.content), { stripPrivate: true }).filter(
+    (item) => item.level >= 2 && item.level <= 3,
+  );
 
   return (
     <div className={styles.page}>
@@ -57,47 +59,21 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
             <ArrowLeft size={14} className={styles.textIcon} aria-hidden="true" /> Back to posts
           </Link>
 
-          {/* Hero card */}
-          {post.thumbnail ? (
-            <div className={styles.heroCard}>
-              <Image
-                src={post.thumbnail}
-                alt={post.title}
-                fill
-                sizes="(max-width: 639px) 100vw, (max-width: 1023px) calc(100vw - 80px), 1120px"
-                className={styles.heroCardImg}
-                priority
-              />
-              <div className={styles.heroCardOverlay} />
-              <div className={styles.heroCardMeta}>
-                {category ? (
-                  <Link className={styles.tagChip} href={`/posts?category=${category.slug}`}>
-                    {categoryLabel}
-                  </Link>
-                ) : (
-                  <span className={styles.tagChip}>{categoryLabel}</span>
-                )}
-                <span className={styles.metaTextInv}>{formattedDate}</span>
-                <span className={styles.metaDotInv} />
-                <span className={styles.metaTextInv}>{minutes}</span>
-              </div>
+          {/* Category and date */}
+          <div className={styles.heroCardPlaceholder}>
+            <div className={styles.heroCardMeta}>
+              {category ? (
+                <Link className={styles.tagChip} href={`/posts?category=${category.slug}`}>
+                  {categoryLabel}
+                </Link>
+              ) : (
+                <span className={styles.tagChip}>{categoryLabel}</span>
+              )}
+              <span className={styles.metaTextInv}>{formattedDate}</span>
+              <span className={styles.metaDotInv} />
+              <span className={styles.metaTextInv}>{minutes}</span>
             </div>
-          ) : (
-            <div className={styles.heroCardPlaceholder}>
-              <div className={styles.heroCardMeta}>
-                {category ? (
-                  <Link className={styles.tagChip} href={`/posts?category=${category.slug}`}>
-                    {categoryLabel}
-                  </Link>
-                ) : (
-                  <span className={styles.tagChip}>{categoryLabel}</span>
-                )}
-                <span className={styles.metaTextInv}>{formattedDate}</span>
-                <span className={styles.metaDotInv} />
-                <span className={styles.metaTextInv}>{minutes}</span>
-              </div>
-            </div>
-          )}
+          </div>
 
           {/* Title below card */}
           <div className={styles.postTitleWrap}>

@@ -1,0 +1,71 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+  height: 75dvh;
+  min-height: 24rem;
+  overflow: hidden;
+  resize: vertical;
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 0.375rem;
+  background: var(--oe-page-bg);
+  color: var(--oe-text-primary);
+}
+
+/* The form column is much narrower than a desktop window. */
+.editor :global(.ob-page .ob-input) {
+  --ob-gutter: 56px;
+  padding-top: 24px;
+  padding-bottom: 30vh;
+}
+
+.editor :global(.ob-placeholder) {
+  top: 24px;
+}
+
+.editor :global(.editor-hr) {
+  border: 0;
+  border-top: 1px solid var(--oe-chrome-border);
+  margin: 1rem 0;
+}
+
+.error {
+  border: 1px solid var(--oe-chrome-border);
+  border-radius: 0.375rem;
+  padding: 1rem;
+}
+
+/* Phones: give the text the width back. The outline rail and drag handles need a mouse. */
+@media (max-width: 639px) {
+  .editor :global(.ob-page .ob-input) {
+    --ob-gutter: 16px;
+    padding-top: 16px;
+  }
+
+  .editor :global(.ob-placeholder) {
+    top: 16px;
+    left: 16px;
+  }
+
+  .editor :global(.ob-rail) {
+    display: none;
+  }
+}
+
+/* The menus are portalled outside the editor. */
+:global(.ob-slash) {
+  max-width: calc(100vw - 16px);
+  max-height: min(360px, 45dvh);
+  overflow-y: auto;
+}
+
+:global(.ob-bubble) {
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+}
+
+@media (pointer: coarse) {
+  :global(.ob-handles) {
+    display: none;
+  }
+}

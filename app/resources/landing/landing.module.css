@@ -18,7 +18,7 @@
 /* ── NAV ── */
 .nav {
   position: fixed;
-  top: 24px;
+  top: calc(24px + env(safe-area-inset-top, 0px));
   left: 50%;
   translate: -50% 0;
   z-index: 100;
@@ -83,6 +83,7 @@
 /* ── HERO ── */
 .hero {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 56% 44%;
   align-items: center;
@@ -806,7 +807,7 @@
 @media (max-width: 639px) {
   /* Nav */
   .nav {
-    top: 16px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     padding: 7px 7px 7px 16px;
   }
 
@@ -972,4 +973,9 @@
 .textIcon {
   display: inline-block;
   vertical-align: -0.125em;
+}
+
+/* Clear the home indicator. */
+.footer {
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
 }

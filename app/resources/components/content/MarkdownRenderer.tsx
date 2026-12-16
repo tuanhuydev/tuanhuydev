@@ -8,13 +8,12 @@ export type MarkdownRendererProps = {
 };
 
 /**
- * Server-safe markdown renderer backed by @tuanhuydev/odx-render.
+ * Server-safe renderer for post content (Markdown or .odx JSON), backed by @tuanhuydev/odx-render.
  * Output is plain HTML on the server; only Mermaid / AdBanner are client islands.
  */
 const MarkdownRenderer = ({ content, className, components }: MarkdownRendererProps) => (
   <OdxRenderer
     source={content}
-    format="markdown"
     className={className}
     components={components}
     options={{ linkTarget: "_blank" }}

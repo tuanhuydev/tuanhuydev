@@ -3,7 +3,9 @@ import Loader from "./resources/components/common/Loader";
 import ThemeProvider from "./resources/components/common/providers/ThemeProvider";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { sourceCodeFont, spaceGrotesk } from "@resources/font";
+import "@resources/styles/autofill.css";
 import "@resources/styles/globals.css";
+import "@resources/styles/mobile.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import {
@@ -63,6 +65,9 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
+  // "default", not black-translucent: that runs the page under the iOS status bar, where iOS 26
+  // blurs it. iOS reads this when the app is installed.
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "tuanhuydev" },
   ...(GOOGLE_SITE_VERIFICATION && { verification: { google: GOOGLE_SITE_VERIFICATION } }),
 };
 
@@ -71,6 +76,12 @@ export const runtime = "nodejs";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets the env(safe-area-inset-*) paddings work around the notch and home indicator.
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
+  ],
 };
 export const preferredRegion = "auto";
 

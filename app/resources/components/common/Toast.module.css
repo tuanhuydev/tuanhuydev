@@ -3,10 +3,10 @@
   top: 0;
   z-index: 100;
   display: flex;
-  max-height: 100vh;
+  max-height: 100dvh;
   width: 100%;
   flex-direction: column-reverse;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top, 0px)) 1rem max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 640px) {
