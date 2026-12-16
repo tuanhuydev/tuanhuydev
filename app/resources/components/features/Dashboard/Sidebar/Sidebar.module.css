@@ -111,3 +111,26 @@
     transform: rotate(180deg);
   }
 }
+
+/* A sidebar entry that opens a popup instead of navigating; matches Item. */
+.navButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.navButton svg {
+  flex-shrink: 0;
+}
+
+.navButton:hover {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}

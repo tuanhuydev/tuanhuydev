@@ -33,7 +33,7 @@ export class TagController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const newTag = (await tagService.createTag(body)) as unknown as TagModel;
-      revalidateTag("tags", "max");
+      revalidateTag("tags", { expire: 0 });
       return network.successResponse(newTag.toJSON());
     } catch (error) {
       console.error(error);
@@ -81,7 +81,7 @@ export class TagController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const updated = await tagService.updateTag(id, body);
-      revalidateTag("tags", "max");
+      revalidateTag("tags", { expire: 0 });
       return network.successResponse(updated);
     } catch (error) {
       return network.failResponse(error as BaseError);
@@ -96,7 +96,7 @@ export class TagController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const deleted = await tagService.deleteTag(id);
-      revalidateTag("tags", "max");
+      revalidateTag("tags", { expire: 0 });
       return network.successResponse(deleted);
     } catch (error) {
       return network.failResponse(error as BaseError);

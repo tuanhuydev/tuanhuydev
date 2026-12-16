@@ -1,11 +1,13 @@
 import { Post } from "@app/resources/types/post.types";
 import PostDetailPage from "@resources/landing/PostDetailPage";
+import { toJsonLd } from "@lib/meta/schema";
 import { toOdx } from "@lib/utils/content";
 import { extractExcerpt } from "@tuanhuydev/odx-render";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPosts } from "server/actions/blogActions";
+import { getSettings } from "server/actions/metaActions";
 import { getCategories } from "server/actions/categoryActions";
 import { getAllSeries } from "server/actions/seriesActions";
 import { getTags } from "server/actions/tagActions";
@@ -22,7 +24,10 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
   const post = await getPostBySlug(slug);
   if (!post || !post.publishedAt) return {};
 
-  const [categories, tags] = await Promise.all([getCategories(), getTags()]);
+  const [categories, tags, settings] = await Promise.all([getCategories(), getTags(), getSettings()]);
+  const index = settings["seo.allowIndexing"] === "true";
+  const author = settings["seo.authorName"];
+  const handle = settings["seo.twitterHandle"];
   const category = categories.find((c) => c.id === post.categoryId);
   const postTags = tags.filter((tag) => post.tagIds?.includes(tag.id ?? ""));
 
@@ -39,15 +44,15 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
     title: `${post.title} | tuanhuydev`,
     description: cleanDescription,
     keywords: keywordList.join(", "),
-    authors: [{ name: "Huy Nguyen Tuan", url: BASE_URL }],
+    authors: [{ name: author, url: BASE_URL }],
     creator: "Huy Nguyen Tuan",
     publisher: "tuanhuydev",
     robots: {
-      index: true,
-      follow: true,
+      index,
+      follow: index,
       googleBot: {
-        index: true,
-        follow: true,
+        index,
+        follow: index,
         "max-image-preview": "large",
         "max-snippet": -1,
         "max-video-preview": -1,
@@ -60,7 +65,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       siteName: "tuanhuydev",
       images: [
         {
-          url: "/assets/images/preview.png",
+          url: settings["seo.shareImage"],
           width: 1200,
           height: 630,
           alt: post.title,
@@ -80,8 +85,8 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       card: "summary_large_image",
       title: post.title,
       description: cleanDescription,
-      images: ["/assets/images/preview.png"],
-      creator: "@tuanhuydev",
+      images: [settings["seo.shareImage"]],
+      ...(handle && { creator: handle }),
     },
     alternates: { canonical: currentPostURL },
   };
@@ -123,11 +128,12 @@ function pickRelatedPosts(current: Post, candidates: Post[], limit: number): Pos
 export default async function Page(props: PageParams) {
   const { slug } = await props.params;
 
-  const [post, allPosts, categories, series] = await Promise.all([
+  const [post, allPosts, categories, series, settings] = await Promise.all([
     getPostBySlug(slug),
     getPosts({ publishedAt: true, sortBy: "publishedAt", sortOrder: "desc" }),
     getCategories(),
     getAllSeries(),
+    getSettings(),
   ]);
 
   if (!post || !post.publishedAt) notFound();
@@ -143,7 +149,7 @@ export default async function Page(props: PageParams) {
     description: extractExcerpt(toOdx(post.content), 200),
     datePublished: post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date(post.createdAt).toISOString(),
     dateModified: new Date(post.updatedAt).toISOString(),
-    author: { "@type": "Person", name: "Huy Nguyen Tuan", url: BASE_URL },
+    author: { "@type": "Person", name: settings["seo.authorName"], url: BASE_URL },
     publisher: { "@type": "Organization", name: "tuanhuydev", url: BASE_URL },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${BASE_URL}/posts/${slug}` },
     articleSection: category?.name,
@@ -152,7 +158,7 @@ export default async function Page(props: PageParams) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLinkingData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(blogPostingLinkingData) }} />
       <PostDetailPage post={post} category={category} series={postSeries} relatedPosts={relatedPosts} />
     </>
   );

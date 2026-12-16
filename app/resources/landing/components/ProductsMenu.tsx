@@ -3,7 +3,6 @@
 import { ChevronDown } from "lucide-react";
 import landingStyles from "../landing.module.css";
 import styles from "./ProductsMenu.module.css";
-import { S2_URL } from "lib/commons/constants/base";
 import Link from "next/link";
 import { type FocusEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -13,14 +12,13 @@ interface Product {
   href: string;
 }
 
-// S2 is its own site on a subdomain, so its link is absolute (see NEXT_PUBLIC_S2_URL).
-const products: Product[] = [
-  { name: "One Doc", description: "Local-first document editor.", href: "/products/one-doc" },
-  { name: "S2", description: "Study system. Learn by doing.", href: S2_URL },
-];
-
 /** "Products" dropdown for the landing nav. Opens on hover, click or keyboard; closes on Escape or outside focus. */
-export default function ProductsMenu() {
+export default function ProductsMenu({ s2Url }: { s2Url: string }) {
+  // S2 is its own site on a subdomain, so its link is absolute.
+  const products: Product[] = [
+    { name: "One Doc", description: "Local-first document editor.", href: "/products/one-doc" },
+    { name: "S2", description: "Study system. Learn by doing.", href: s2Url },
+  ];
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

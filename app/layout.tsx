@@ -1,3 +1,5 @@
+import { getSettings } from "../server/actions/metaActions";
+import { toJsonLd } from "@lib/meta/schema";
 import { ErrorBoundary } from "./resources/components/common/ErrorBoundary";
 import Loader from "./resources/components/common/Loader";
 import ThemeProvider from "./resources/components/common/providers/ThemeProvider";
@@ -8,68 +10,48 @@ import "@resources/styles/globals.css";
 import "@resources/styles/mobile.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import {
-  BASE_URL,
-  GOOGLE_ANALYTIC,
-  GOOGLE_SITE_VERIFICATION,
-  GOOGLE_TAG,
-  isDevelopmentEnv,
-} from "lib/commons/constants/base";
+import { BASE_URL, isDevelopmentEnv } from "lib/commons/constants/base";
 import { type Metadata, type Viewport } from "next";
 import Script from "next/script";
 import { PropsWithChildren, Suspense } from "react";
 
-const personLinkingData = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Huy Nguyen Tuan",
-  alternateName: "tuanhuydev",
-  url: BASE_URL,
-  jobTitle: "Fullstack Software Engineer",
-  email: "mailto:tuanhuydev@gmail.com",
-  sameAs: ["https://github.com/tuanhuydev", "https://www.linkedin.com/in/tuanhuydev"],
-};
-
-const websiteLinkingData = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "tuanhuydev",
-  url: BASE_URL,
-};
-
-export const metadata: Metadata = {
-  title: {
-    default: "tuanhuydev - Fullstack Software Engineer",
-    template: "%s | tuanhuydev",
-  },
-  description:
-    "Huy Nguyen Tuan's personal site. Fullstack engineer from Vietnam sharing posts on web development, React, Next.js, and software craft.",
-  metadataBase: new URL(BASE_URL),
-  authors: [{ name: "Huy Nguyen Tuan", url: BASE_URL }],
-  creator: "Huy Nguyen Tuan",
-  openGraph: {
-    siteName: "tuanhuydev",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    creator: "@tuanhuydev",
-    site: "@tuanhuydev",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: "/apple-touch-icon.png",
-  },
-  manifest: "/site.webmanifest",
-  // "default", not black-translucent: that runs the page under the iOS status bar, where iOS 26
-  // blurs it. iOS reads this when the app is installed.
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "tuanhuydev" },
-  ...(GOOGLE_SITE_VERIFICATION && { verification: { google: GOOGLE_SITE_VERIFICATION } }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  const verification = settings["seo.googleSiteVerification"];
+  const handle = settings["seo.twitterHandle"];
+  return {
+    title: {
+      default: settings["seo.homeTitle"],
+      template: "%s | tuanhuydev",
+    },
+    description: settings["seo.siteDescription"],
+    metadataBase: new URL(BASE_URL),
+    authors: [{ name: settings["seo.authorName"], url: BASE_URL }],
+    creator: settings["seo.authorName"],
+    openGraph: {
+      siteName: "tuanhuydev",
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      ...(handle && { creator: handle, site: handle }),
+    },
+    ...(settings["seo.allowIndexing"] === "false" && { robots: { index: false, follow: false } }),
+    icons: {
+      icon: [
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
+    manifest: "/site.webmanifest",
+    // "default", not black-translucent: that runs the page under the iOS status bar, where iOS 26
+    // blurs it. iOS reads this when the app is installed.
+    appleWebApp: { capable: true, statusBarStyle: "default", title: "tuanhuydev" },
+    ...(verification && { verification: { google: verification } }),
+  };
+}
 
 export const runtime = "nodejs";
 
@@ -86,6 +68,26 @@ export const viewport: Viewport = {
 export const preferredRegion = "auto";
 
 export default async function RootLayout({ children }: PropsWithChildren) {
+  const settings = await getSettings();
+  const googleTag = settings["seo.googleTag"];
+  const analytics = settings["seo.googleAnalytics"];
+  const personLinkingData = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: settings["seo.authorName"],
+    alternateName: "tuanhuydev",
+    url: BASE_URL,
+    jobTitle: settings["seo.jobTitle"],
+    email: "mailto:tuanhuydev@gmail.com",
+    sameAs: settings["seo.profiles"].split("\n").filter(Boolean),
+  };
+  const websiteLinkingData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "tuanhuydev",
+    url: BASE_URL,
+  };
+
   return (
     <html
       lang="en"
@@ -93,8 +95,8 @@ export default async function RootLayout({ children }: PropsWithChildren) {
       suppressHydrationWarning
       data-scroll-behavior="smooth">
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLinkingData) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLinkingData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(personLinkingData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(websiteLinkingData) }} />
       </head>
       <body>
         <ThemeProvider>
@@ -106,16 +108,20 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         </ThemeProvider>
         {isDevelopmentEnv && <SpeedInsights />}
         <Analytics />
-        {GOOGLE_TAG && (
+        {(googleTag || analytics) && (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG}`} strategy="afterInteractive" />
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${googleTag || analytics}`}
+              strategy="afterInteractive"
+            />
             <Script id="google-tag-init" strategy="afterInteractive">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${GOOGLE_TAG}');
-                ${GOOGLE_ANALYTIC && GOOGLE_ANALYTIC !== GOOGLE_TAG ? `gtag('config', '${GOOGLE_ANALYTIC}');` : ""}
+                ${[...new Set([googleTag, analytics].filter(Boolean))]
+                  .map((id) => `gtag('config', '${id}');`)
+                  .join(" ")}
               `}
             </Script>
           </>

@@ -44,7 +44,7 @@ export default function SignIn() {
         if (!data || !("accessToken" in data)) throw new UnauthorizedError("Invalid Credentials");
 
         localStorage.setItem("accessToken", data.accessToken as string);
-        router.push("/dashboard/posts");
+        router.push("/dashboard/home");
       } catch (error) {
         logService.log(error as BaseError);
         notify((error as BaseError).message, "error");

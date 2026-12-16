@@ -17,8 +17,9 @@ const nextConfig = {
     return [
       {
         source: "/dashboard",
-        destination: "/dashboard/posts",
-        permanent: true,
+        destination: "/dashboard/home",
+        // Not permanent: browsers cache a permanent redirect indefinitely.
+        permanent: false,
       },
     ];
   },
