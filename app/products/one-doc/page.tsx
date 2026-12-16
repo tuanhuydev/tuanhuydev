@@ -1,3 +1,4 @@
+import { FileText, Grid2x2, Laptop, Monitor, Share2 } from "lucide-react";
 import styles from "./onedoc.module.css";
 import SiteFooter from "@resources/landing/components/SiteFooter";
 import ThemeToggle from "@resources/landing/components/ThemeToggle";
@@ -33,30 +34,7 @@ const downloads = {
   windows: `${ONEDOC_DOWNLOAD_URL}/One-Doc-Setup-1.0.0-windows-x64.exe`,
 };
 
-const iconProps = {
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  "aria-hidden": true,
-};
-
-const MacIcon = ({ size = 18 }: { size?: number }) => (
-  <svg {...iconProps} width={size} height={size}>
-    <rect x="4" y="5" width="16" height="11" rx="1.5" />
-    <path d="M2 20h20" />
-  </svg>
-);
-
-const WindowsIcon = ({ size = 17 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M3 4.5 10.5 3.4v7.6H3zM11.5 3.3 21 2v9h-9.5zM3 12h7.5v7.6L3 18.5zM11.5 12H21v9l-9.5-1.3z" />
-  </svg>
-);
+const iconProps = { size: 22, "aria-hidden": true };
 
 const Figure = ({
   label,
@@ -111,15 +89,15 @@ export default function OneDocPage() {
             </p>
             <div className={styles.cta}>
               <a className={`${styles.btn} ${styles.btnP}`} href={downloads.macArm}>
-                <MacIcon />
+                <Laptop size={18} aria-hidden="true" />
                 Mac <small>Apple Silicon</small>
               </a>
               <a className={`${styles.btn} ${styles.btnS}`} href={downloads.macX64}>
-                <MacIcon />
+                <Laptop size={18} aria-hidden="true" />
                 Mac <small>Intel</small>
               </a>
               <a className={`${styles.btn} ${styles.btnS}`} href={downloads.windows}>
-                <WindowsIcon />
+                <Grid2x2 size={17} aria-hidden="true" />
                 Windows
               </a>
             </div>
@@ -245,10 +223,7 @@ export default function OneDocPage() {
             <div className={styles.cards}>
               <article className={`${styles.card} ${styles.reveal}`}>
                 <div className={styles.ico}>
-                  <svg {...iconProps}>
-                    <rect x="3" y="4" width="18" height="12" rx="2" />
-                    <path d="M8 20h8M12 16v4" />
-                  </svg>
+                  <Monitor {...iconProps} />
                 </div>
                 <h3>Local-first, your files</h3>
                 <p>
@@ -258,10 +233,7 @@ export default function OneDocPage() {
               </article>
               <article className={`${styles.card} ${styles.reveal}`}>
                 <div className={styles.ico}>
-                  <svg {...iconProps}>
-                    <path d="M7 3h8l4 4v14H7z" />
-                    <path d="M15 3v4h4M10 12h6M10 16h6" />
-                  </svg>
+                  <FileText {...iconProps} />
                 </div>
                 <h3>A real paged word processor</h3>
                 <p>
@@ -271,12 +243,7 @@ export default function OneDocPage() {
               </article>
               <article className={`${styles.card} ${styles.reveal}`}>
                 <div className={styles.ico}>
-                  <svg {...iconProps}>
-                    <circle cx="6" cy="12" r="2.5" />
-                    <circle cx="18" cy="6" r="2.5" />
-                    <circle cx="18" cy="18" r="2.5" />
-                    <path d="M8.2 11l7.6-4M8.2 13l7.6 4" />
-                  </svg>
+                  <Share2 {...iconProps} />
                 </div>
                 <h3>Built to work with AI on your terms</h3>
                 <p>

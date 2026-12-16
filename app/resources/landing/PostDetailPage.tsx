@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import MarkdownRenderer from "../components/content/MarkdownRenderer";
 import PublicPostCard from "../components/content/PublicPostCard";
 import { PostObservers } from "./components/PostObservers";
@@ -53,7 +54,7 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
         {/* ── HEADER ── */}
         <header className={`${styles.postHeader} ${styles.fade}`}>
           <Link className={styles.backLink} href="/posts">
-            ← Back to posts
+            <ArrowLeft size={14} className={styles.textIcon} aria-hidden="true" /> Back to posts
           </Link>
 
           {/* Hero card */}

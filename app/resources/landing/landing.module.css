@@ -968,3 +968,8 @@
     gap: 16px;
   }
 }
+
+.textIcon {
+  display: inline-block;
+  vertical-align: -0.125em;
+}

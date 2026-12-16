@@ -3,7 +3,6 @@ import BaseError from "@lib/commons/errors/BaseError";
 import NotFoundError from "@lib/commons/errors/NotFoundError";
 import UnauthorizedError from "@lib/commons/errors/UnauthorizedError";
 import { CreateUserDTO } from "@server/dto/user.dto";
-import { User } from "@server/models/User";
 import { userRepository } from "@server/repositories/MongoUserRepository";
 import { authService } from "@server/services/AuthService";
 import { logService } from "@server/services/LogService";
@@ -98,9 +97,11 @@ export class UserController {
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
       const CURRENT_USER_KEY: string = "me";
-      const userId: string = id === CURRENT_USER_KEY ? currentUser.id : id;
-
-      const userById: User | null = (await userRepository.findOne(userId)) as User | null;
+      // The auth server has its own user ids, so "me" is matched to the local profile by email
+      const userById =
+        id === CURRENT_USER_KEY
+          ? (await userRepository.findOneByEmail(currentUser.email)) ?? { ...currentUser }
+          : await userRepository.findOne(id);
       if (!userById) throw new NotFoundError("User not found");
 
       return network.successResponse(omitPassword(userById));

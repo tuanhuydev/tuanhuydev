@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import landingStyles from "../landing.module.css";
 import styles from "./ProductsMenu.module.css";
 import { S2_URL } from "lib/commons/constants/base";
@@ -84,19 +85,7 @@ export default function ProductsMenu() {
         aria-controls="products-menu"
         onClick={handleTriggerClick}>
         Products
-        <svg
-          className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
-          viewBox="0 0 12 12"
-          width="10"
-          height="10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true">
-          <path d="M2 4.5l4 4 4-4" />
-        </svg>
+        <ChevronDown className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} size={14} aria-hidden="true" />
       </button>
 
       {open && (

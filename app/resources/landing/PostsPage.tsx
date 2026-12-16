@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { PostsScrollFadeObserver } from "./components/PostsScrollFadeObserver";
 import SiteFooter from "./components/SiteFooter";
 import ThemeToggle from "./components/ThemeToggle";
@@ -120,7 +121,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                 {filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"}
               </span>
               <Link className={styles.clearFilter} href="/posts">
-                Clear filter ✕
+                Clear filter <X size={14} className={styles.textIcon} aria-hidden="true" />
               </Link>
             </div>
           </>
