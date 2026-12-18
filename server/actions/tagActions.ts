@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { requireUser } from "@server/utils/requireUser";
 import { TagJSON, TagModel } from "@server/models/tag.model";
 import { tagService } from "@server/services/TagService";
 import { cacheLife, cacheTag } from "next/cache";
@@ -14,7 +14,7 @@ export async function getTags(filter: Record<string, unknown> = {}): Promise<Tag
 }
 
 export const getTagById = cache(async (id: string): Promise<TagJSON | null> => {
-  await connection();
+  await requireUser();
   const tagModel = await tagService.getOneTag(id);
   return tagModel ? tagModel.toJSON() : null;
 });

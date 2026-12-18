@@ -13,6 +13,13 @@ export function proxy(request: NextRequest) {
     },
   });
 
+  // The dashboard needs a session. This only checks that a cookie exists, for a fast redirect; the dashboard
+  // layout verifies the session with the auth server.
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/dashboard") && !request.cookies.has("jwt") && !request.cookies.has("refresh_token")) {
+    return NextResponse.redirect(new URL("/auth/sign-in", request.url));
+  }
+
   // Set CORS headers for API routes. Scoped to the app's own origin rather
   // than "*" — these endpoints accept credentials (Authorization/cookies)
   // and a wildcard origin let any third-party site script-call them directly

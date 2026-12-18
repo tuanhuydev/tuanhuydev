@@ -1,3 +1,4 @@
+import { requireUser } from "@server/utils/requireUser";
 import styles from "../dashboard.module.css";
 import { Post } from "@app/resources/types/post.types";
 import { UrlParams } from "@lib/interfaces/shared";
@@ -11,6 +12,7 @@ import { getPosts } from "@server/actions/blogActions";
 import { Suspense } from "react";
 
 async function Content({ searchParams }: { searchParams: Promise<UrlParams> }) {
+  await requireUser();
   const { search = "" } = await searchParams;
   const posts = await getPosts({ search });
 

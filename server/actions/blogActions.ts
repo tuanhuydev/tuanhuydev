@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { requireUser } from "@server/utils/requireUser";
 import { PostJSON, PostModel } from "@server/models/post.model";
 import { postService } from "@server/services/PostService";
 import { cacheLife, cacheTag } from "next/cache";
@@ -32,7 +32,7 @@ export async function getPostBySlug(slug: string): Promise<PostJSON> {
 
 // Not cached across requests: the editor must always open the latest content.
 export const getPostById = cache(async (id: string): Promise<PostJSON | null> => {
-  await connection();
+  await requireUser();
   const postModel = await postService.getOnePost(id);
   return postModel ? postModel.toJSON() : null;
 });

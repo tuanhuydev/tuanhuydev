@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { requireUser } from "@server/utils/requireUser";
 import { SeriesJSON, SeriesModel } from "@server/models/series.model";
 import { seriesService } from "@server/services/SeriesService";
 import { cacheLife, cacheTag } from "next/cache";
@@ -14,7 +14,7 @@ export async function getAllSeries(filter: Record<string, unknown> = {}): Promis
 }
 
 export const getSeriesById = cache(async (id: string): Promise<SeriesJSON | null> => {
-  await connection();
+  await requireUser();
   const seriesModel = await seriesService.getOneSeries(id);
   return seriesModel ? seriesModel.toJSON() : null;
 });

@@ -1,3 +1,4 @@
+import { requireUser } from "@server/utils/requireUser";
 import { Suspense } from "react";
 import Loader from "@resources/components/common/Loader";
 import styles from "../../dashboard.module.css";
@@ -14,6 +15,7 @@ interface PageProps {
 }
 
 async function Content(props: PageProps) {
+  await requireUser();
   const { id } = await props.params;
   const [post, categories, series, tags] = await Promise.all([
     getPostById(id),

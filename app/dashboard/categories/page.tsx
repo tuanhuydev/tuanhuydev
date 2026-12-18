@@ -1,3 +1,4 @@
+import { requireUser } from "@server/utils/requireUser";
 import { Suspense } from "react";
 import Loader from "@resources/components/common/Loader";
 import styles from "../dashboard.module.css";
@@ -11,6 +12,7 @@ import Link from "next/link";
 import { getCategories } from "server/actions/categoryActions";
 
 async function Content({ searchParams }: { searchParams: Promise<UrlParams> }) {
+  await requireUser();
   const { search = "" } = await searchParams;
   const categories = await getCategories({ search });
 
