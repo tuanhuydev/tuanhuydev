@@ -3,7 +3,7 @@ import MarkdownRenderer from "../components/content/MarkdownRenderer";
 import PublicPostCard from "../components/content/PublicPostCard";
 import { PostObservers } from "./components/PostObservers";
 import SiteFooter from "./components/SiteFooter";
-import ThemeToggle from "./components/ThemeToggle";
+import SiteNav from "./components/SiteNav/SiteNav";
 import styles from "./post.module.css";
 import { toOdx, toPlainMarkdown } from "@lib/utils/content";
 import { readingTime } from "@lib/utils/helper";
@@ -37,82 +37,70 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
     <div className={styles.page}>
       <PostObservers />
 
-      {/* ── NAV ── */}
-      <nav className={styles.nav} aria-label="Main navigation">
-        <Link className={styles.navLogo} href="/">
-          tuanhuydev
-        </Link>
-        <div className={styles.navSep} />
-        <Link className={styles.navLink} href="/posts">
-          Posts
-        </Link>
-        <ThemeToggle />
-        <Link className={styles.navCta} href="/#contact">
-          Contact
-        </Link>
-      </nav>
+      <SiteNav current="posts" />
 
-      <article className={styles.article}>
-        {/* ── HEADER ── */}
-        <header className={`${styles.postHeader} ${styles.fade}`}>
-          <Link className={styles.backLink} href="/posts">
-            <ArrowLeft size={14} className={styles.textIcon} aria-hidden="true" /> Back to posts
-          </Link>
-
-          {/* Category and date */}
-          <div className={styles.heroCardPlaceholder}>
-            <div className={styles.heroCardMeta}>
-              {category ? (
-                <Link className={styles.tagChip} href={`/posts?category=${category.slug}`}>
-                  {categoryLabel}
-                </Link>
-              ) : (
-                <span className={styles.tagChip}>{categoryLabel}</span>
-              )}
-              <span className={styles.metaTextInv}>{formattedDate}</span>
-              <span className={styles.metaDotInv} />
-              <span className={styles.metaTextInv}>{minutes}</span>
-            </div>
-          </div>
-
-          {/* Title below card */}
-          <div className={styles.postTitleWrap}>
-            {series && (
-              <Link className={styles.seriesChip} href={`/posts?series=${series.slug}`}>
-                Part of <strong>{series.name}</strong>
+      <main id="main">
+        <article className={styles.article}>
+          {/* ── HEADER ── */}
+          <header className={styles.postHeader}>
+            <div className={styles.postTitleWrap}>
+              <Link className={styles.backLink} href="/posts">
+                <ArrowLeft size={14} className={styles.textIcon} aria-hidden="true" /> Back to posts
               </Link>
-            )}
-            <h1 className={styles.postTitle}>{post.title}</h1>
+              {series && (
+                <Link className={styles.seriesChip} href={`/posts?series=${series.slug}`}>
+                  Part of <strong>{series.name}</strong>
+                </Link>
+              )}
+              <div className={styles.postMeta}>
+                {category ? (
+                  <Link className={styles.tagChip} href={`/posts?category=${category.slug}`}>
+                    {categoryLabel}
+                  </Link>
+                ) : (
+                  <span className={styles.tagChip}>{categoryLabel}</span>
+                )}
+                <time className={styles.metaText} dateTime={date.toISOString()}>
+                  {formattedDate}
+                </time>
+                <span className={styles.metaDot} aria-hidden="true" />
+                <span className={styles.metaText}>{minutes}</span>
+              </div>
+              <h1 className={styles.postTitle}>{post.title}</h1>
+            </div>
+          </header>
+
+          {/* ── PROSE BODY ── */}
+          <div className={`${styles.prose} ${styles.fade}`}>
+            {tocItems.length >= 3 && <Toc items={tocItems} minLevel={2} maxLevel={3} />}
+            <MarkdownRenderer content={post.content} />
           </div>
-        </header>
 
-        {/* ── PROSE BODY ── */}
-        <div className={`${styles.prose} ${styles.fade}`}>
-          {tocItems.length >= 3 && <Toc items={tocItems} minLevel={2} maxLevel={3} />}
-          <MarkdownRenderer content={post.content} />
-        </div>
-
-        {/* ── AUTHOR ── */}
-        <div className={`${styles.author} ${styles.fade}`}>
-          <div className={styles.authorAvatar}>H</div>
-          <div className={styles.authorInfo}>
-            <div className={styles.authorName}>Huy Nguyen Tuan</div>
-            <div className={styles.authorSub}>Senior Software Engineer · Last updated {updatedDate}</div>
-          </div>
-        </div>
-
-        {/* ── SUGGESTED POSTS ── */}
-        {relatedPosts.length > 0 && (
-          <div className={`${styles.suggestedWrap} ${styles.fade}`}>
-            <p className={styles.suggestedLabel}>Keep reading</p>
-            <div className={styles.suggestedGrid}>
-              {relatedPosts.map((relatedPost) => (
-                <PublicPostCard key={relatedPost.slug} post={relatedPost} />
-              ))}
+          {/* ── AUTHOR ── */}
+          <div className={`${styles.author} ${styles.fade}`}>
+            <div className={styles.authorAvatar}>H</div>
+            <div className={styles.authorInfo}>
+              <div className={styles.authorName}>Huy Nguyen Tuan</div>
+              <div className={styles.authorSub}>
+                Senior Software Engineer · Last updated{" "}
+                <time dateTime={new Date(post.updatedAt).toISOString()}>{updatedDate}</time>
+              </div>
             </div>
           </div>
-        )}
-      </article>
+
+          {/* ── SUGGESTED POSTS ── */}
+          {relatedPosts.length > 0 && (
+            <div className={`${styles.suggestedWrap} ${styles.fade}`}>
+              <p className={styles.suggestedLabel}>Keep reading</p>
+              <div className={styles.suggestedGrid}>
+                {relatedPosts.map((relatedPost) => (
+                  <PublicPostCard key={relatedPost.slug} post={relatedPost} />
+                ))}
+              </div>
+            </div>
+          )}
+        </article>
+      </main>
 
       {/* ── FOOTER ── */}
       <SiteFooter />

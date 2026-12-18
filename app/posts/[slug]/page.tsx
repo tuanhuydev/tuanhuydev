@@ -4,9 +4,9 @@ import { toJsonLd } from "@lib/meta/schema";
 import { toOdx } from "@lib/utils/content";
 import { extractExcerpt } from "@tuanhuydev/odx-render";
 import { BASE_URL } from "lib/commons/constants/base";
-import { Metadata, ResolvingMetadata } from "next";
+import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getPosts } from "server/actions/blogActions";
+import { findPostBySlug, getPosts } from "server/actions/blogActions";
 import { getSettings } from "server/actions/metaActions";
 import { getCategories } from "server/actions/categoryActions";
 import { getAllSeries } from "server/actions/seriesActions";
@@ -16,9 +16,9 @@ interface PageParams {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata(props: PageParams, parent: ResolvingMetadata): Promise<Metadata> {
+export async function generateMetadata(props: PageParams): Promise<Metadata> {
   const { slug } = await props.params;
-  const post = await getPostBySlug(slug);
+  const post = await findPostBySlug(slug);
   if (!post || !post.publishedAt) return {};
 
   const [categories, tags, settings] = await Promise.all([getCategories(), getTags(), getSettings()]);
@@ -28,7 +28,6 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
   const category = categories.find((c) => c.id === post.categoryId);
   const postTags = tags.filter((tag) => post.tagIds?.includes(tag.id ?? ""));
 
-  const previousImages = (await parent).openGraph?.images || [];
   const currentPostURL = new URL(`${BASE_URL}/posts/${slug}`);
 
   const cleanDescription = extractExcerpt(toOdx(post.content));
@@ -38,7 +37,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
   ) as string[];
 
   return {
-    title: `${post.title} | tuanhuydev`,
+    title: post.title,
     description: cleanDescription,
     keywords: keywordList.join(", "),
     authors: [{ name: author, url: BASE_URL }],
@@ -60,15 +59,6 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       description: cleanDescription,
       url: currentPostURL,
       siteName: "tuanhuydev",
-      images: [
-        {
-          url: settings["seo.shareImage"],
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-        ...previousImages,
-      ],
       locale: "en_US",
       type: "article",
       publishedTime: post.publishedAt
@@ -82,7 +72,6 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
       card: "summary_large_image",
       title: post.title,
       description: cleanDescription,
-      images: [settings["seo.shareImage"]],
       ...(handle && { creator: handle }),
     },
     alternates: { canonical: currentPostURL },
@@ -90,7 +79,7 @@ export async function generateMetadata(props: PageParams, parent: ResolvingMetad
 }
 
 export async function generateStaticParams() {
-  // Cache Components needs at least one entry; an unknown slug redirects home.
+  // Cache Components needs at least one entry; an unknown slug renders the 404 page.
   const fallback = [{ slug: "not-found" }];
   try {
     const posts: Post[] = await getPosts({ publishedAt: true });
@@ -128,7 +117,7 @@ export default async function Page(props: PageParams) {
   const { slug } = await props.params;
 
   const [post, allPosts, categories, series, settings] = await Promise.all([
-    getPostBySlug(slug),
+    findPostBySlug(slug),
     getPosts({ publishedAt: true, sortBy: "publishedAt", sortOrder: "desc" }),
     getCategories(),
     getAllSeries(),

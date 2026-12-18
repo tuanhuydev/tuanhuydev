@@ -1,3 +1,4 @@
+import { DEFAULT_OG_IMAGE } from "@resources/landing/ogImage";
 import { Suspense } from "react";
 import Loader from "@resources/components/common/Loader";
 import PostsPage from "@resources/landing/PostsPage";
@@ -14,7 +15,7 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { category, series } = await searchParams;
 
-  let title = "Posts | tuanhuydev";
+  let title = "Posts";
   const settings = await getSettings();
   const index = settings["seo.allowIndexing"] === "true";
   let description = settings["seo.postsDescription"];
@@ -24,7 +25,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     const categories = await getCategories();
     const match = categories.find((item) => item.slug === category);
     if (match) {
-      title = `${match.name} Posts | tuanhuydev`;
+      title = `${match.name} Posts`;
       description = match.description ?? `Posts filed under ${match.name}.`;
       canonicalPath = `/posts?category=${match.slug}`;
     }
@@ -32,7 +33,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     const seriesList = await getAllSeries();
     const match = seriesList.find((item) => item.slug === series);
     if (match) {
-      title = `${match.name} Series | tuanhuydev`;
+      title = `${match.name} Series`;
       description = match.description ?? `A series of posts: ${match.name}.`;
       canonicalPath = `/posts?series=${match.slug}`;
     }
@@ -42,6 +43,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     title,
     description,
     openGraph: {
+      images: [DEFAULT_OG_IMAGE],
       title,
       description,
       url: `${BASE_URL}${canonicalPath}`,
@@ -50,6 +52,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       type: "website",
     },
     twitter: {
+      images: [DEFAULT_OG_IMAGE.url],
       card: "summary_large_image",
       title,
       description,

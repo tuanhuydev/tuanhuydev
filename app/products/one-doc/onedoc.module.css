@@ -517,7 +517,7 @@
   }
 }
 
-.side h4 {
+.side .sideH {
   margin: 0 0 8px;
   font-size: 10px;
   text-transform: uppercase;
@@ -613,7 +613,7 @@
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.06));
 }
 
-.paper h5 {
+.paper .paperH {
   font-family: system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.2;

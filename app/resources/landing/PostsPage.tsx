@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { PostsScrollFadeObserver } from "./components/PostsScrollFadeObserver";
 import SiteFooter from "./components/SiteFooter";
-import ThemeToggle from "./components/ThemeToggle";
+import SiteNav from "./components/SiteNav/SiteNav";
 import styles from "./posts.module.css";
 import PublicPostCard from "@resources/components/content/PublicPostCard";
 import { CategoryJSON } from "@server/models/category.model";
@@ -97,159 +97,155 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
       <PostsScrollFadeObserver />
 
       {/* ── NAV ── */}
-      <nav className={styles.nav} aria-label="Main navigation">
-        <Link className={styles.navLogo} href="/">
-          tuanhuydev
-        </Link>
-        <ThemeToggle />
-        <Link className={styles.navCta} href="/#contact">
-          Contact
-        </Link>
-      </nav>
+      <SiteNav current="posts" />
 
       {/* ── PAGE HEADER ── */}
-      <header className={styles.pageHeader}>
-        {isFiltered ? (
-          <>
-            <p className={styles.phEyebrow}>{activeSeries ? "Series" : "Category"}</p>
-            <h1 className={styles.phTitle}>{activeSeries?.name ?? activeCategory?.name}</h1>
-            {(activeSeries?.description || activeCategory?.description) && (
-              <p className={styles.phSub}>{activeSeries?.description ?? activeCategory?.description}</p>
-            )}
-            <div className={styles.phMeta}>
-              <span className={styles.phCount}>
-                {filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"}
-              </span>
-              <Link className={styles.clearFilter} href="/posts">
-                Clear filter <X size={14} className={styles.textIcon} aria-hidden="true" />
-              </Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className={styles.phEyebrow}>Writing</p>
-            <h1 className={styles.phTitle}>Posts</h1>
-            <p className={styles.phSub}>
-              Thoughts on software engineering, career growth, and building things that matter.
-            </p>
-            <div className={styles.phMeta}>
-              <span className={styles.phCount}>
-                {posts.length} {posts.length === 1 ? "post" : "posts"}
-              </span>
-            </div>
-          </>
-        )}
-      </header>
-
-      {/* ── MAIN CONTENT ── */}
-      <main className={styles.content}>
-        {posts.length === 0 ? (
-          <p className={styles.empty}>No posts yet. Check back soon.</p>
-        ) : (
-          <>
-            {/* ── BENTO HERO ── */}
-            {!isFiltered && recentPosts.length > 0 && (
-              <section className={`${styles.bento} ${bentoVariant} ${styles.fade}`} aria-label="Recent posts">
-                <Link className={`${styles.bentoCell} ${styles.bentoFeatured}`} href={`/posts/${recentPosts[0].slug}`}>
-                  <div className={styles.bentoBadge}>
-                    <span className={styles.bentoBadgeDot} />
-                    Latest post
-                  </div>
-                  <div className={styles.bentoFeaturedBody}>
-                    <p className={styles.bentoFeaturedDate}>
-                      {format(new Date(recentPosts[0].publishedAt || recentPosts[0].createdAt), "MMM dd, yyyy")}
-                    </p>
-                    <h2 className={styles.bentoFeaturedTitle}>{recentPosts[0].title}</h2>
-                  </div>
-                  <span className={styles.bentoArrow}>↗</span>
+      <main id="main">
+        <header className={styles.pageHeader}>
+          {isFiltered ? (
+            <>
+              <p className={styles.phEyebrow}>{activeSeries ? "Series" : "Category"}</p>
+              <h1 className={styles.phTitle}>{activeSeries?.name ?? activeCategory?.name}</h1>
+              {(activeSeries?.description || activeCategory?.description) && (
+                <p className={styles.phSub}>{activeSeries?.description ?? activeCategory?.description}</p>
+              )}
+              <div className={styles.phMeta}>
+                <span className={styles.phCount}>
+                  {filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"}
+                </span>
+                <Link className={styles.clearFilter} href="/posts">
+                  Clear filter <X size={14} className={styles.textIcon} aria-hidden="true" />
                 </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={styles.phEyebrow}>Writing</p>
+              <h1 className={styles.phTitle}>Posts</h1>
+              <p className={styles.phSub}>
+                Thoughts on software engineering, career growth, and building things that matter.
+              </p>
+              <div className={styles.phMeta}>
+                <span className={styles.phCount}>
+                  {posts.length} {posts.length === 1 ? "post" : "posts"}
+                </span>
+              </div>
+            </>
+          )}
+        </header>
 
-                {recentPosts[1] && (
+        {/* ── MAIN CONTENT ── */}
+        <div className={styles.content}>
+          {posts.length === 0 ? (
+            <p className={styles.empty}>No posts yet. Check back soon.</p>
+          ) : (
+            <>
+              {/* ── BENTO HERO ── */}
+              {!isFiltered && recentPosts.length > 0 && (
+                <section className={`${styles.bento} ${bentoVariant} ${styles.fade}`} aria-label="Recent posts">
                   <Link
-                    className={`${styles.bentoCell} ${styles.bentoPost} ${styles.bentoPost2}`}
-                    href={`/posts/${recentPosts[1].slug}`}>
-                    <p className={styles.bentoPostDate}>
-                      {format(new Date(recentPosts[1].publishedAt || recentPosts[1].createdAt), "MMM dd, yyyy")}
-                    </p>
-                    <p className={styles.bentoPostTitle}>{recentPosts[1].title}</p>
+                    className={`${styles.bentoCell} ${styles.bentoFeatured}`}
+                    href={`/posts/${recentPosts[0].slug}`}>
+                    <div className={styles.bentoBadge}>
+                      <span className={styles.bentoBadgeDot} />
+                      Latest post
+                    </div>
+                    <div className={styles.bentoFeaturedBody}>
+                      <p className={styles.bentoFeaturedDate}>
+                        {format(new Date(recentPosts[0].publishedAt || recentPosts[0].createdAt), "MMM dd, yyyy")}
+                      </p>
+                      <h2 className={styles.bentoFeaturedTitle}>{recentPosts[0].title}</h2>
+                    </div>
+                    <span className={styles.bentoArrow}>↗</span>
                   </Link>
-                )}
 
-                {spotlightCategory && (
-                  <Link
-                    className={`${styles.bentoCell} ${styles.bentoTile} ${styles.bentoCategoryTile}`}
-                    href={`/posts?category=${spotlightCategory.slug}`}>
-                    <span className={styles.bentoTileLabel}>Category</span>
-                    <span className={styles.bentoTileName}>{spotlightCategory.name}</span>
-                    <span className={styles.bentoTileCount}>{spotlightCategory.count} posts</span>
-                  </Link>
-                )}
-
-                {recentPosts[2] && (
-                  <Link
-                    className={`${styles.bentoCell} ${styles.bentoPost} ${styles.bentoPost3}`}
-                    href={`/posts/${recentPosts[2].slug}`}>
-                    <p className={styles.bentoPostDate}>
-                      {format(new Date(recentPosts[2].publishedAt || recentPosts[2].createdAt), "MMM dd, yyyy")}
-                    </p>
-                    <p className={styles.bentoPostTitle}>{recentPosts[2].title}</p>
-                  </Link>
-                )}
-
-                {spotlightSeries && (
-                  <Link
-                    className={`${styles.bentoCell} ${styles.bentoTile} ${styles.bentoSeriesTile}`}
-                    href={`/posts?series=${spotlightSeries.slug}`}>
-                    <span className={styles.bentoTileLabel}>Series</span>
-                    <span className={styles.bentoTileName}>{spotlightSeries.name}</span>
-                    <span className={styles.bentoTileCount}>{spotlightSeries.count} parts</span>
-                  </Link>
-                )}
-              </section>
-            )}
-
-            {/* ── SERIES SHOWCASE ── */}
-            {!isFiltered && seriesWithCounts.length > 0 && (
-              <section className={`${styles.seriesSection} ${styles.fade}`} aria-label="Series">
-                <p className={styles.gridLabel}>Series</p>
-                <div className={styles.seriesGrid}>
-                  {seriesWithCounts.map((series) => (
-                    <Link key={series.id} className={styles.seriesCard} href={`/posts?series=${series.slug}`}>
-                      <span className={styles.seriesCardName}>{series.name}</span>
-                      {series.description && <span className={styles.seriesCardDesc}>{series.description}</span>}
-                      <span className={styles.seriesCardCount}>
-                        {series.count} {series.count === 1 ? "part" : "parts"}
-                      </span>
+                  {recentPosts[1] && (
+                    <Link
+                      className={`${styles.bentoCell} ${styles.bentoPost} ${styles.bentoPost2}`}
+                      href={`/posts/${recentPosts[1].slug}`}>
+                      <p className={styles.bentoPostDate}>
+                        {format(new Date(recentPosts[1].publishedAt || recentPosts[1].createdAt), "MMM dd, yyyy")}
+                      </p>
+                      <p className={styles.bentoPostTitle}>{recentPosts[1].title}</p>
                     </Link>
-                  ))}
-                </div>
-              </section>
-            )}
+                  )}
 
-            {/* ── POSTS GRID ── */}
-            {gridPosts.length > 0 && (
-              <>
-                <p className={`${styles.gridLabel} ${styles.fade}`}>{isFiltered ? "Posts" : "All Posts"}</p>
-                <div className={styles.postsGrid}>
-                  {gridPosts.map((post, i) => {
-                    const postCategory = post.categoryId ? categoryMap.get(post.categoryId) : null;
-                    return (
-                      <PublicPostCard
-                        key={post.slug}
-                        post={post}
-                        category={postCategory?.name ?? null}
-                        className={styles.fade}
-                        transitionDelay={`${(i % 3) * 0.06}s`}
-                      />
-                    );
-                  })}
-                </div>
-              </>
-            )}
+                  {spotlightCategory && (
+                    <Link
+                      className={`${styles.bentoCell} ${styles.bentoTile} ${styles.bentoCategoryTile}`}
+                      href={`/posts?category=${spotlightCategory.slug}`}>
+                      <span className={styles.bentoTileLabel}>Category</span>
+                      <span className={styles.bentoTileName}>{spotlightCategory.name}</span>
+                      <span className={styles.bentoTileCount}>{spotlightCategory.count} posts</span>
+                    </Link>
+                  )}
 
-            {isFiltered && gridPosts.length === 0 && <p className={styles.empty}>No posts here yet.</p>}
-          </>
-        )}
+                  {recentPosts[2] && (
+                    <Link
+                      className={`${styles.bentoCell} ${styles.bentoPost} ${styles.bentoPost3}`}
+                      href={`/posts/${recentPosts[2].slug}`}>
+                      <p className={styles.bentoPostDate}>
+                        {format(new Date(recentPosts[2].publishedAt || recentPosts[2].createdAt), "MMM dd, yyyy")}
+                      </p>
+                      <p className={styles.bentoPostTitle}>{recentPosts[2].title}</p>
+                    </Link>
+                  )}
+
+                  {spotlightSeries && (
+                    <Link
+                      className={`${styles.bentoCell} ${styles.bentoTile} ${styles.bentoSeriesTile}`}
+                      href={`/posts?series=${spotlightSeries.slug}`}>
+                      <span className={styles.bentoTileLabel}>Series</span>
+                      <span className={styles.bentoTileName}>{spotlightSeries.name}</span>
+                      <span className={styles.bentoTileCount}>{spotlightSeries.count} parts</span>
+                    </Link>
+                  )}
+                </section>
+              )}
+
+              {/* ── SERIES SHOWCASE ── */}
+              {!isFiltered && seriesWithCounts.length > 0 && (
+                <section className={`${styles.seriesSection} ${styles.fade}`} aria-label="Series">
+                  <p className={styles.gridLabel}>Series</p>
+                  <div className={styles.seriesGrid}>
+                    {seriesWithCounts.map((series) => (
+                      <Link key={series.id} className={styles.seriesCard} href={`/posts?series=${series.slug}`}>
+                        <span className={styles.seriesCardName}>{series.name}</span>
+                        {series.description && <span className={styles.seriesCardDesc}>{series.description}</span>}
+                        <span className={styles.seriesCardCount}>
+                          {series.count} {series.count === 1 ? "part" : "parts"}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* ── POSTS GRID ── */}
+              {gridPosts.length > 0 && (
+                <>
+                  <p className={`${styles.gridLabel} ${styles.fade}`}>{isFiltered ? "Posts" : "All Posts"}</p>
+                  <div className={styles.postsGrid}>
+                    {gridPosts.map((post, i) => {
+                      const postCategory = post.categoryId ? categoryMap.get(post.categoryId) : null;
+                      return (
+                        <PublicPostCard
+                          key={post.slug}
+                          post={post}
+                          category={postCategory?.name ?? null}
+                          className={styles.fade}
+                          transitionDelay={`${(i % 3) * 0.06}s`}
+                        />
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {isFiltered && gridPosts.length === 0 && <p className={styles.empty}>No posts here yet.</p>}
+            </>
+          )}
+        </div>
       </main>
 
       {/* ── FOOTER ── */}
