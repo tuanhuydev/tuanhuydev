@@ -7,6 +7,7 @@ import { SeriesJSON, SeriesModel } from "@server/models/series.model";
 import { authService, AuthService } from "@server/services/AuthService";
 import { seriesService } from "@server/services/SeriesService";
 import Network from "@server/utils/network";
+import { normalizeThumbnail } from "@server/utils/thumbnail";
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 
@@ -22,7 +23,7 @@ export class SeriesController {
   async store(request: NextRequest) {
     const network = new Network(request);
     try {
-      const body = (await network.getBody()) as CreateSeriesDTO;
+      const body = normalizeThumbnail((await network.getBody()) as CreateSeriesDTO);
       if (body?.name && !body?.slug) {
         body.slug = transformTextToDashed(body.name);
       }
@@ -69,16 +70,19 @@ export class SeriesController {
   }
 
   async update(request: NextRequest, { id }: { id: string }) {
-    const body = (await request.json()) as UpdateSeriesDTO;
-    if (body?.slug) {
-      body.slug = transformTextToDashed(body.slug);
+    const raw = (await request.json()) as UpdateSeriesDTO;
+    if (raw?.slug) {
+      raw.slug = transformTextToDashed(raw.slug);
     }
-    if (!id || !body) throw new BadRequestError();
+    if (!id || !raw) throw new BadRequestError();
 
     const network = new Network(request);
     try {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
+
+      // An image URL or a scene; a bad one is a 400, not a broken page.
+      const body = normalizeThumbnail(raw);
 
       const updated = await seriesService.updateSeries(id, body);
       revalidateTag("series", { expire: 0 });
