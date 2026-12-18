@@ -1,3 +1,5 @@
+import MatrixThumbnail from "../../thumbnails/MatrixThumbnail";
+import { postThumbnail } from "../../thumbnails/registry";
 import styles from "./PublicPostCard.module.css";
 import type { Post } from "@app/resources/types/post.types";
 import { format } from "date-fns";
@@ -28,6 +30,7 @@ export default function PublicPostCard({ post, category, transitionDelay, classN
       style={transitionDelay ? { transitionDelay } : undefined}
       // The title alone names the link; the date and arrow would otherwise run into it ("Jul 17, 2025I become…↗").
       aria-label={post.title}>
+      <MatrixThumbnail spec={postThumbnail(post.slug, post.title)} className={styles.thumb} />
       {category ? (
         <div className={styles.meta}>
           <span className={styles.category}>{category}</span>
