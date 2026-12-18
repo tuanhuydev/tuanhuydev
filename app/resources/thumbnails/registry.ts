@@ -1,3 +1,4 @@
+import review2026 from "./posts/2026-review";
 import aiAdoptionPost from "./posts/ai-adoption-how-ai-change-my-dev-life";
 import codeReview from "./posts/how-do-i-conduct-a-code-review-wt6z2s";
 import incident from "./posts/how-do-i-deal-with-incident-during-release";
@@ -11,6 +12,7 @@ import type { Point, ThumbnailSpec } from "./types";
 
 /** Hand-made thumbnails, by post slug. A post without one gets a generated thumbnail. */
 const postThumbnails: Record<string, ThumbnailSpec> = {
+  "2026-review": review2026,
   "ai-adoption-how-ai-change-my-dev-life": aiAdoptionPost,
   "i-become-senior-engineer": seniorEngineer,
   "integrate-mermaidjs-with-reactjs": mermaid,
