@@ -1,3 +1,4 @@
+import { requireUser } from "@server/utils/requireUser";
 import styles from "../../dashboard.module.css";
 import { SeriesFormV2 } from "@app/resources/components/features/Series/SeriesFormV2";
 import PageContainer from "@resources/components/features/Dashboard/PageContainer";
@@ -9,6 +10,7 @@ interface PageProps {
 }
 
 export default async function Page(props: PageProps) {
+  await requireUser();
   const { id } = await props.params;
   const series = await getSeriesById(id);
 

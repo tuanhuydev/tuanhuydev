@@ -1,6 +1,6 @@
+import { requireUser } from "@server/utils/requireUser";
 import { Suspense } from "react";
 import Loader from "@resources/components/common/Loader";
-import { connection } from "next/server";
 import styles from "./home.module.css";
 import { seoChecks } from "@lib/meta/checks";
 import { Card, CardContent, CardHeader } from "@resources/components/common/Card";
@@ -13,8 +13,7 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 
 async function Content() {
-  // Always current: rendered per request.
-  await connection();
+  await requireUser();
   const [posts, series, settings] = await Promise.all([
     postService.getAllPosts(),
     seriesService.getAllSeries(),

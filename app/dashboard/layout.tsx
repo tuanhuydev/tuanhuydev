@@ -1,3 +1,4 @@
+import SignedIn from "./SignedIn";
 import styles from "./layout.module.css";
 import Loader from "@resources/components/common/Loader";
 import { Toaster } from "@resources/components/common/Toaster";
@@ -10,17 +11,19 @@ import { PropsWithChildren, Suspense } from "react";
 export default function DashboardLayout({ children }: PropsWithChildren) {
   return (
     <Suspense fallback={<Loader />}>
-      <GlobalProvider>
-        <SidebarProvider>
-          <div className={styles.shell}>
-            <div className={styles.inner}>
-              <Sidebar />
-              <div className={styles.content}>{children}</div>
+      <SignedIn>
+        <GlobalProvider>
+          <SidebarProvider>
+            <div className={styles.shell}>
+              <div className={styles.inner}>
+                <Sidebar />
+                <div className={styles.content}>{children}</div>
+              </div>
             </div>
-          </div>
-        </SidebarProvider>
-        <Toaster />
-      </GlobalProvider>
+          </SidebarProvider>
+          <Toaster />
+        </GlobalProvider>
+      </SignedIn>
     </Suspense>
   );
 }

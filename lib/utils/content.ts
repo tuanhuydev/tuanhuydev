@@ -11,3 +11,14 @@ export const toOdx = (content: string = ""): OdxDocument =>
 /** Public text of a post as Markdown, for word counts and similar. */
 export const toPlainMarkdown = (content: string = ""): string =>
   looksLikeOdxJson(content) ? odxToMarkdown(stripPrivate(parseOdx(content))) : content;
+
+/**
+ * Content for readers who are not signed in: `:::private` blocks removed. Content without any is returned
+ * untouched, so ordinary posts are never rewritten.
+ */
+export const withoutPrivate = (content: string = ""): string => {
+  if (looksLikeOdxJson(content)) {
+    return content.includes("privateblock") ? JSON.stringify(stripPrivate(parseOdx(content))) : content;
+  }
+  return content.includes(":::private") ? odxToMarkdown(stripPrivate(markdownToOdx(content))) : content;
+};

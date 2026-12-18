@@ -1,3 +1,4 @@
+import { requireUser } from "@server/utils/requireUser";
 import { PostFormV2 } from "@app/resources/components/features/Post/PostFormV2";
 import Loader from "@resources/components/common/Loader";
 import PageContainer from "@resources/components/features/Dashboard/PageContainer";
@@ -7,6 +8,7 @@ import { getAllSeries } from "server/actions/seriesActions";
 import { getTags } from "server/actions/tagActions";
 
 export default async function Page() {
+  await requireUser();
   const [categories, series, tags] = await Promise.all([getCategories(), getAllSeries(), getTags()]);
 
   return (

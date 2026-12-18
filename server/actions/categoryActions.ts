@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { requireUser } from "@server/utils/requireUser";
 import { CategoryJSON, CategoryModel } from "@server/models/category.model";
 import { categoryService } from "@server/services/CategoryService";
 import { cacheLife, cacheTag } from "next/cache";
@@ -14,7 +14,7 @@ export async function getCategories(filter: Record<string, unknown> = {}): Promi
 }
 
 export const getCategoryById = cache(async (id: string): Promise<CategoryJSON | null> => {
-  await connection();
+  await requireUser();
   const categoryModel = await categoryService.getOneCategory(id);
   return categoryModel ? categoryModel.toJSON() : null;
 });

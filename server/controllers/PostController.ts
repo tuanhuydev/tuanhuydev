@@ -1,6 +1,7 @@
 import BadRequestError from "@lib/commons/errors/BadRequestError";
 import BaseError from "@lib/commons/errors/BaseError";
 import UnauthorizedError from "@lib/commons/errors/UnauthorizedError";
+import { withoutPrivate } from "@lib/utils/content";
 import { makeSlug, transformTextToDashed } from "@lib/utils/helper";
 import { CreatePostDTO, createPostSchema, UpdatePostDTO } from "@server/dto/post.dto";
 import { PostJSON, PostModel } from "@server/models/post.model";
@@ -41,13 +42,21 @@ export class PostController {
     }
   }
 
+  private present(post: PostModel, signedIn: boolean): PostJSON {
+    const json = post.toJSON();
+    return signedIn ? json : { ...json, content: withoutPrivate(json.content) };
+  }
+
   async getAll(request: NextRequest) {
     const network = new Network(request);
     try {
       const params: Record<string, unknown> = network.extractSearchParams();
+      // Drafts and private blocks are for the signed-in author only.
+      const signedIn = !!(await this.authService.getCurrentUserProfile());
+      if (!signedIn) params.publishedAt = true;
       const postModels: PostModel[] = await postService.getAllPosts(params);
 
-      const posts: PostJSON[] = postModels.map((post: PostModel) => post.toJSON());
+      const posts: PostJSON[] = postModels.map((post: PostModel) => this.present(post, signedIn));
       return network.successResponse(posts);
     } catch (error) {
       return network.failResponse(error as BaseError);
@@ -60,9 +69,13 @@ export class PostController {
       if (!id) throw new BadRequestError();
 
       const postById = await postService.getOnePost(id);
-      if (!postById) throw new BadRequestError("Post not found");
+      const signedIn = !!(await this.authService.getCurrentUserProfile());
+      // For anyone else a draft or deleted post looks the same as one that does not exist.
+      if (!postById || (!signedIn && (!postById.isPublished() || postById.deletedAt !== null))) {
+        throw new BadRequestError("Post not found");
+      }
 
-      return network.successResponse(postById.toJSON());
+      return network.successResponse(this.present(postById, signedIn));
     } catch (error) {
       return network.failResponse(error as BaseError);
     }
