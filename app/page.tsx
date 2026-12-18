@@ -32,7 +32,6 @@ export async function generateMetadata(): Promise<Metadata> {
       googleBot: {
         index,
         follow: index,
-        noimageindex: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
         "max-snippet": -1,

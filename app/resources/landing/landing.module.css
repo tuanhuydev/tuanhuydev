@@ -229,66 +229,6 @@
   justify-content: center;
 }
 
-.heroPhoto {
-  position: relative;
-  width: 88%;
-  aspect-ratio: 1;
-}
-
-.heroPhotoImg {
-  position: relative;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
-  display: block;
-  border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
-  animation: morph 7s cubic-bezier(0.76, 0, 0.24, 1) infinite;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
-}
-
-@keyframes morph {
-  0% {
-    border-radius: 70% 30% 30% 70% / 60% 40% 60% 40%;
-    transform: rotate(-3deg) scale(0.97);
-  }
-  14% {
-    border-radius: 30% 70% 70% 30% / 30% 52% 48% 70%;
-    transform: rotate(2deg) scale(1.02);
-  }
-  28% {
-    border-radius: 50% 50% 20% 80% / 25% 75% 25% 75%;
-    transform: rotate(-2deg) scale(0.99);
-  }
-  42% {
-    border-radius: 80% 20% 55% 45% / 45% 45% 55% 55%;
-    transform: rotate(4deg) scale(1.03);
-  }
-  57% {
-    border-radius: 20% 80% 40% 60% / 70% 30% 70% 30%;
-    transform: rotate(-4deg) scale(0.98);
-  }
-  71% {
-    border-radius: 60% 40% 80% 20% / 50% 60% 40% 50%;
-    transform: rotate(3deg) scale(1.02);
-  }
-  85% {
-    border-radius: 35% 65% 25% 75% / 75% 35% 65% 25%;
-    transform: rotate(-1deg) scale(1);
-  }
-  100% {
-    border-radius: 70% 30% 30% 70% / 60% 40% 60% 40%;
-    transform: rotate(-3deg) scale(0.97);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroPhotoImg {
-    animation: none;
-    border-radius: 24px;
-    transform: none;
-  }
-}
-
 /* ── STATS ── */
 .statsWrap {
   border-top: 1px solid var(--site-border);

@@ -71,6 +71,11 @@
   --site-primary-600: #244050;
   --site-primary-tint: #eef1f3;
   --site-green: #1f8a5b;
+
+  /* Hero glyph-matrix portrait */
+  --matrix-bg: #172733;
+  --matrix-fg: #b9d3e0;
+  --matrix-dim: rgba(185, 211, 224, 0.16);
 }
 
 .dark {
@@ -83,6 +88,10 @@
   --site-primary: #c8956c;
   --site-primary-600: #b8845c;
   --site-primary-tint: #2d1f14;
+
+  --matrix-bg: #0a0d12;
+  --matrix-fg: #c8956c;
+  --matrix-dim: rgba(200, 149, 108, 0.18);
 }
 
 * {
