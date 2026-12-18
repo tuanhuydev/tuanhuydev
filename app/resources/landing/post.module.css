@@ -6,7 +6,8 @@
   background: var(--site-bg);
   color: var(--site-fg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes this a scroll container, and the sticky contents rail would not stick. */
+  overflow-x: clip;
 }
 
 /* ── READING PROGRESS BAR ── */
@@ -138,6 +139,57 @@ a.tagChip:hover {
   line-height: 1.04;
   color: var(--site-fg);
   margin-bottom: 20px;
+}
+
+/* ── BODY: table of contents + prose ── */
+.body {
+  margin-top: 56px;
+}
+
+/* Narrow screens: the contents card sits above the text, in the reading column. */
+.tocSlot {
+  max-width: var(--read);
+  margin: 0 auto 40px;
+}
+
+.body .prose {
+  margin-top: 0;
+}
+
+/* Wide screens: the text stays centred; the contents take the right-hand margin as a sticky rail. */
+@media (min-width: 1200px) {
+  .bodyWithToc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--read)) minmax(220px, 1fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  .bodyWithToc .prose {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  .bodyWithToc .tocSlot {
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: 120px;
+    max-width: 260px;
+    margin: 0;
+  }
+}
+
+/* Anchored headings land below the fixed nav, not under it. */
+.prose :global(:is(h1, h2, h3, h4, h5, h6)[id]) {
+  scroll-margin-top: 120px;
+}
+
+/* Headings get focus when reached from the contents; that focus needs no ring. */
+.prose :global(:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus) {
+  outline: none;
 }
 
 /* ── PROSE BODY ── */

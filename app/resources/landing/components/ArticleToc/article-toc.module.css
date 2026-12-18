@@ -1,0 +1,129 @@
+/* Navigation, not content: small type, tight rhythm and a rail, so it never reads as a run of headings. */
+.toc {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  border: 1px solid var(--site-border);
+  border-radius: 14px;
+  background: var(--site-bg-soft);
+}
+
+.label {
+  display: none;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--site-fg-3);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--site-fg);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--site-fg-3);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--site-fg-3);
+  transition: transform 0.15s;
+}
+
+.toc[data-open="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 12px;
+  counter-reset: none;
+}
+
+.toc[data-open="true"] .list {
+  display: block;
+}
+
+.list li {
+  margin: 0;
+  padding: 0;
+}
+
+/* Each item sits on a thin rail; the section being read lights its segment. */
+.link {
+  display: block;
+  padding: 7px 10px 7px 14px;
+  border-left: 2px solid var(--site-border);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--site-fg-2);
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.sub .link {
+  padding-left: 28px;
+  font-size: 13px;
+  color: var(--site-fg-3);
+}
+
+.link:hover {
+  color: var(--site-fg);
+  border-left-color: var(--site-fg-3);
+}
+
+.link[aria-current="location"] {
+  color: var(--site-fg);
+  font-weight: 600;
+  border-left-color: var(--site-primary);
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* ── Wide screens: a sticky rail beside the article, always open ── */
+@media (min-width: 1200px) {
+  /* The slot around it is the sticky element; this scrolls if the list is taller than the window. */
+  .toc {
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .label {
+    display: block;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .list,
+  .toc[data-open="true"] .list {
+    display: block;
+    padding: 0;
+  }
+}
