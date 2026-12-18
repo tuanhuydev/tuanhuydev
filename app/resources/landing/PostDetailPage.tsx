@@ -3,6 +3,7 @@ import MarkdownRenderer from "../components/content/MarkdownRenderer";
 import PublicPostCard from "../components/content/PublicPostCard";
 import MatrixThumbnail from "../thumbnails/MatrixThumbnail";
 import { postThumbnail } from "../thumbnails/registry";
+import ArticleToc, { type ArticleTocItem } from "./components/ArticleToc/ArticleToc";
 import { PostObservers } from "./components/PostObservers";
 import SiteFooter from "./components/SiteFooter";
 import SiteNav from "./components/SiteNav/SiteNav";
@@ -14,7 +15,6 @@ import { PostJSON } from "@server/models/post.model";
 import { SeriesJSON } from "@server/models/series.model";
 import "@tuanhuydev/odx-render/styles.css";
 import { extractToc } from "@tuanhuydev/odx-render";
-import { Toc } from "@tuanhuydev/odx-render/react";
 import { format } from "date-fns";
 import Link from "next/link";
 
@@ -31,9 +31,15 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
   const updatedDate = format(new Date(post.updatedAt), "MMM d, yyyy");
   const minutes = readingTime(toPlainMarkdown(post.content));
   const categoryLabel = category?.name ?? "Technology";
-  const tocItems = extractToc(toOdx(post.content), { stripPrivate: true }).filter(
-    (item) => item.level >= 2 && item.level <= 3,
-  );
+  // Posts use h1, h2 or h3 as their top level. Render it as h2 (the title is the page's one h1) and list it
+  // with the level below it.
+  const headings = extractToc(toOdx(post.content), { stripPrivate: true }).filter((item) => item.text);
+  const topLevel = headings.length ? Math.min(...headings.map((item) => item.level)) : 2;
+  const headingOffset = 2 - topLevel;
+  const tocItems: ArticleTocItem[] = headings
+    .filter((item) => item.level <= topLevel + 1)
+    .map((item) => ({ id: item.id, text: item.text, depth: item.level - topLevel }));
+  const showToc = tocItems.length >= 3;
 
   return (
     <div className={styles.page}>
@@ -74,9 +80,15 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
           </header>
 
           {/* ── PROSE BODY ── */}
-          <div className={`${styles.prose} ${styles.fade}`}>
-            {tocItems.length >= 3 && <Toc items={tocItems} minLevel={2} maxLevel={3} />}
-            <MarkdownRenderer content={post.content} />
+          <div className={`${styles.body} ${showToc ? styles.bodyWithToc : ""}`}>
+            {showToc && (
+              <div className={styles.tocSlot}>
+                <ArticleToc items={tocItems} />
+              </div>
+            )}
+            <div className={`${styles.prose} ${styles.fade}`}>
+              <MarkdownRenderer content={post.content} headingOffset={headingOffset} />
+            </div>
           </div>
 
           {/* ── AUTHOR ── */}
