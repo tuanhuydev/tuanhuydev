@@ -6,7 +6,7 @@ import { getPosts } from "server/actions/blogActions";
 export default async function BlogSection() {
   let posts: Post[] = [];
   try {
-    posts = await getPosts({ page: 1, pageSize: 3, publishedAt: true });
+    posts = await getPosts({ page: 1, pageSize: 3, publishedAt: true, sortBy: "publishedAt", sortOrder: "desc" });
   } catch (error) {
     console.error("Failed to fetch posts:", error);
   }

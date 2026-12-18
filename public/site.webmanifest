@@ -1,8 +1,8 @@
 {
     "name": "tuanhuydev",
     "short_name": "tuanhuydev",
-    "theme_color": "#0F172A",
-    "background_color": "#0F172A",
+    "theme_color": "#0d1117",
+    "background_color": "#0d1117",
     "icons": [
         {
             "src": "/android-chrome-192x192.png",
@@ -25,9 +25,12 @@
     "scope": "/",
     "description": "Huy Nguyen Tuan's personal website - Fullstack Software Engineer",
     "display": "standalone",
-    "orientation": "portrait",
     "lang": "en",
     "dir": "ltr",
-    "categories": ["technology", "development", "portfolio"],
+    "categories": [
+        "technology",
+        "development",
+        "portfolio"
+    ],
     "prefer_related_applications": false
 }

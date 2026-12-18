@@ -11,48 +11,6 @@
   min-height: 100dvh;
 }
 
-/* ── NAV ── */
-.nav {
-  position: fixed;
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  left: 50%;
-  translate: -50% 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 8px 8px 20px;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--site-border);
-  border-radius: 100px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-}
-
-.navLogo {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--site-fg);
-  text-decoration: none;
-  margin-right: 12px;
-}
-
-.navCta {
-  padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--site-primary);
-  text-decoration: none;
-  border-radius: 100px;
-  transition: background 0.15s;
-}
-
-.navCta:hover {
-  background: var(--site-primary-600);
-}
-
 /* ── PAGE HEADER ── */
 .pageHeader {
   padding: 160px var(--px) 60px;
@@ -62,7 +20,7 @@
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;

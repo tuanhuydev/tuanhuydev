@@ -76,7 +76,18 @@ export default async function RootLayout({ children }: PropsWithChildren) {
     url: BASE_URL,
     image: `${BASE_URL}/assets/images/avatar.jpeg`,
     jobTitle: settings["seo.jobTitle"],
-    email: "mailto:tuanhuydev@gmail.com",
+    // No address here: scrapers harvest it from JSON-LD. The contact section links to it instead.
+    knowsAbout: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "NestJS",
+      "Kotlin",
+      "Spring Boot",
+      "AWS",
+      "Micro frontends",
+    ],
     sameAs: settings["seo.profiles"].split("\n").filter(Boolean),
   };
   const websiteLinkingData = {
@@ -93,6 +104,8 @@ export default async function RootLayout({ children }: PropsWithChildren) {
       suppressHydrationWarning
       data-scroll-behavior="smooth">
       <head>
+        {/* In <head> rather than metadata.alternates: pages that set a canonical replace the layout's alternates. */}
+        <link rel="alternate" type="application/rss+xml" title="tuanhuydev posts" href="/feed.xml" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(personLinkingData) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(websiteLinkingData) }} />
       </head>

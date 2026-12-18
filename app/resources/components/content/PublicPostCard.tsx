@@ -15,19 +15,26 @@ export interface PublicPostCardProps {
 
 export default function PublicPostCard({ post, category, transitionDelay, className }: PublicPostCardProps) {
   const date = new Date(post.publishedAt || post.createdAt);
+  const dateLabel = (
+    <time className={styles.date} dateTime={date.toISOString()}>
+      {format(date, "MMM dd, yyyy")}
+    </time>
+  );
 
   return (
     <Link
       href={`/posts/${post.slug}`}
       className={`${styles.card}${className ? ` ${className}` : ""}`}
-      style={transitionDelay ? { transitionDelay } : undefined}>
+      style={transitionDelay ? { transitionDelay } : undefined}
+      // The title alone names the link; the date and arrow would otherwise run into it ("Jul 17, 2025I become…↗").
+      aria-label={post.title}>
       {category ? (
         <div className={styles.meta}>
           <span className={styles.category}>{category}</span>
-          <p className={styles.date}>{format(date, "MMM dd, yyyy")}</p>
+          {dateLabel}
         </div>
       ) : (
-        <p className={styles.date}>{format(date, "MMM dd, yyyy")}</p>
+        dateLabel
       )}
       <p className={styles.title}>{post.title}</p>
       <span className={styles.arrow} aria-hidden="true">

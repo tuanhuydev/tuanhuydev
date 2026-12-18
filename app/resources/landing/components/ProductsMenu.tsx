@@ -1,24 +1,20 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import landingStyles from "../landing.module.css";
 import styles from "./ProductsMenu.module.css";
 import Link from "next/link";
 import { type FocusEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
-interface Product {
-  name: string;
-  description: string;
-  href: string;
-}
+import type { NavItem } from "./SiteNav/SiteNav";
 
 /** "Products" dropdown for the landing nav. Opens on hover, click or keyboard; closes on Escape or outside focus. */
-export default function ProductsMenu({ s2Url }: { s2Url: string }) {
-  // S2 is its own site on a subdomain, so its link is absolute.
-  const products: Product[] = [
-    { name: "One Doc", description: "Local-first document editor.", href: "/products/one-doc" },
-    { name: "S2", description: "Study system. Learn by doing.", href: s2Url },
-  ];
+export default function ProductsMenu({
+  products,
+  triggerClassName,
+}: {
+  products: NavItem[];
+  triggerClassName: string;
+}) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -77,7 +73,7 @@ export default function ProductsMenu({ s2Url }: { s2Url: string }) {
       <button
         ref={triggerRef}
         type="button"
-        className={`${landingStyles.navLink} ${styles.trigger}`}
+        className={`${triggerClassName} ${styles.trigger}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="products-menu"
@@ -91,7 +87,7 @@ export default function ProductsMenu({ s2Url }: { s2Url: string }) {
           {products.map((product) => {
             const content = (
               <>
-                <span className={styles.itemName}>{product.name}</span>
+                <span className={styles.itemName}>{product.label}</span>
                 <span className={styles.itemDescription}>{product.description}</span>
               </>
             );

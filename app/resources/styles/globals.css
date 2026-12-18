@@ -65,11 +65,15 @@
   --site-bg-soft: #f0f7f9;
   --site-fg: #0d0d0d;
   --site-fg-2: #525252;
-  --site-fg-3: #a3a3a3;
+  /* #6e6e6e keeps eyebrows, dates and footer links at 4.5:1 on both white and --site-bg-soft. */
+  --site-fg-3: #6e6e6e;
   --site-border: #e6e5e1;
   --site-primary: #172733;
   --site-primary-600: #244050;
   --site-primary-tint: #eef1f3;
+  /* Text and icons on a --site-primary fill. */
+  --site-on-primary: #ffffff;
+  --site-on-primary-rgb: 255, 255, 255;
   --site-green: #1f8a5b;
 
   /* Hero glyph-matrix portrait */
@@ -88,6 +92,9 @@
   --site-primary: #c8956c;
   --site-primary-600: #b8845c;
   --site-primary-tint: #2d1f14;
+  /* White on the tan fill is 2.6:1; near-black is 7.2:1. */
+  --site-on-primary: #0d1117;
+  --site-on-primary-rgb: 13, 17, 23;
 
   --matrix-bg: #0a0d12;
   --matrix-fg: #c8956c;
@@ -96,6 +103,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* A visible keyboard focus ring everywhere. :where() keeps it at zero specificity, so components can restyle it. */
+:where(a, button, [role="button"], [tabindex], summary):focus-visible {
+  outline: 2px solid var(--site-primary);
+  outline-offset: 3px;
 }
 
 /* ── Typography scale tokens ── */

@@ -3,12 +3,13 @@ import { FileText, Grid2x2, Laptop, Monitor, Share2 } from "lucide-react";
 import styles from "./onedoc.module.css";
 import SiteFooter from "@resources/landing/components/SiteFooter";
 import ThemeToggle from "@resources/landing/components/ThemeToggle";
+import { toJsonLd } from "@lib/meta/schema";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const TITLE = "One Doc — a local-first document editor | tuanhuydev";
+const TITLE = "One Doc — a local-first document editor";
 const DESCRIPTION =
   "One Doc is a local-first desktop word processor with real paged layout, markdown nodes and an in-house diagram editor. Your documents stay on your machine. Download for Mac and Windows.";
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     type: "website",
   },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
   alternates: { canonical: `${BASE_URL}/products/one-doc` },
 };
 
@@ -54,8 +55,20 @@ const Figure = ({
 export default async function OneDocPage() {
   const downloads = getDownloads((await getSettings())["app.oneDocDownloadUrl"].replace(/\/$/, ""));
 
+  const softwareLinkingData = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "One Doc",
+    description: DESCRIPTION,
+    url: `${BASE_URL}/products/one-doc`,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "macOS, Windows",
+    author: { "@type": "Person", name: "Huy Nguyen Tuan", url: BASE_URL },
+  };
+
   return (
     <div className={styles.page}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(softwareLinkingData) }} />
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
@@ -145,7 +158,7 @@ export default async function OneDocPage() {
               </div>
               <div className={styles.body}>
                 <div className={styles.side}>
-                  <h4>Outline</h4>
+                  <p className={styles.sideH}>Outline</p>
                   <div className={styles.sideOn}>Launch plan</div>
                   <div className={styles.sideSub}>Milestones</div>
                   <div className={styles.sideSub}>Checklist</div>
@@ -154,7 +167,7 @@ export default async function OneDocPage() {
                 <div className={styles.stage}>
                   <div className={styles.ruler} />
                   <div className={styles.paper}>
-                    <h5>Launch plan</h5>
+                    <p className={styles.paperH}>Launch plan</p>
                     <p>Notes for the first public build. Everything here stays on this machine until I export it.</p>
                     <table>
                       <tbody>
@@ -291,7 +304,7 @@ export default async function OneDocPage() {
                         pointerEvents: "none",
                       }}
                     />
-                    <h5>Chapter one</h5>
+                    <p className={styles.paperH}>Chapter one</p>
                     <div className={styles.bar} style={{ width: "96%" }} />
                     <div className={styles.bar} style={{ width: "90%" }} />
                     <div className={styles.bar} style={{ width: "94%" }} />
@@ -356,7 +369,9 @@ export default async function OneDocPage() {
                   <div className={styles.pane} style={{ background: "var(--w-canvas)" }}>
                     <div className={styles.lbl}>You get</div>
                     <div className={styles.paper} style={{ height: 200, padding: 16 }}>
-                      <h5 style={{ fontSize: 15 }}>Weekly plan</h5>
+                      <p className={styles.paperH} style={{ fontSize: 15 }}>
+                        Weekly plan
+                      </p>
                       <div className={styles.todo}>
                         <div>
                           <span className={styles.cb} />

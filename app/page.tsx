@@ -1,5 +1,4 @@
 import { getSettings } from "../server/actions/metaActions";
-import Transition from "./resources/components/common/Transition";
 import LandingPage from "./resources/landing/LandingPage";
 import { BASE_URL } from "lib/commons/constants/base";
 import { Metadata } from "next";
@@ -19,10 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: BASE_URL,
       siteName: "tuanhuydev",
-      images: [
-        { url: image, width: 800, height: 600 },
-        { url: image, width: 1800, height: 1600, alt: "My custom alt" },
-      ],
+      // One image, sized by the platform: the stored share image's dimensions are not known here.
+      images: [{ url: image, alt: "tuanhuydev — Huy Nguyen Tuan, Fullstack Software Engineer" }],
       locale: "en_US",
       type: "website",
     },
@@ -37,24 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-snippet": -1,
       },
     },
-    icons: {
-      icon: "/favicon-16x16.png",
-    },
-    keywords: settings["seo.keywords"] || undefined,
-    manifest: "/site.webmanifest",
+    twitter: { card: "summary_large_image", title, description, images: [image] },
     category: "technology",
     alternates: { canonical: BASE_URL },
   };
 }
 
-const LandingPageWrapper = ({ children }: { children: React.ReactNode }) => {
-  return <Transition>{children}</Transition>;
-};
-
+// No page-level fade-in: it kept the hero (the LCP element) invisible until hydration.
 export default function Home() {
-  return (
-    <LandingPageWrapper>
-      <LandingPage />
-    </LandingPageWrapper>
-  );
+  return <LandingPage />;
 }

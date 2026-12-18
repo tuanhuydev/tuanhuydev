@@ -14,7 +14,8 @@ export async function getPosts(filter: Record<string, unknown> = {}): Promise<Po
   return postModels.map((postModel) => postModel.toJSON());
 }
 
-async function findPostBySlug(slug: string): Promise<PostJSON | null> {
+/** The post, or null if there is none: callers that render a page answer with a 404. */
+export async function findPostBySlug(slug: string): Promise<PostJSON | null> {
   "use cache";
   cacheTag("posts");
   cacheLife("minutes");
