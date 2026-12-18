@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import MarkdownRenderer from "../components/content/MarkdownRenderer";
 import PublicPostCard from "../components/content/PublicPostCard";
+import MatrixThumbnail from "../thumbnails/MatrixThumbnail";
+import { postThumbnail } from "../thumbnails/registry";
 import { PostObservers } from "./components/PostObservers";
 import SiteFooter from "./components/SiteFooter";
 import SiteNav from "./components/SiteNav/SiteNav";
@@ -67,6 +69,7 @@ export default function PostDetailPage({ post, category, series, relatedPosts = 
                 <span className={styles.metaText}>{minutes}</span>
               </div>
               <h1 className={styles.postTitle}>{post.title}</h1>
+              <MatrixThumbnail spec={postThumbnail(post.slug, post.title)} className={styles.banner} />
             </div>
           </header>
 

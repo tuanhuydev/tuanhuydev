@@ -80,6 +80,8 @@
   --matrix-bg: #172733;
   --matrix-fg: #b9d3e0;
   --matrix-dim: rgba(185, 211, 224, 0.16);
+  /* Highlight glyphs in post and series thumbnails. */
+  --matrix-accent: #e8b27f;
 }
 
 .dark {
@@ -99,6 +101,7 @@
   --matrix-bg: #0a0d12;
   --matrix-fg: #c8956c;
   --matrix-dim: rgba(200, 149, 108, 0.18);
+  --matrix-accent: #e6edf3;
 }
 
 * {

@@ -9,6 +9,13 @@
   text-decoration: none;
   transition: border-color 0.15s, transform 0.2s;
   background: var(--site-bg);
+  overflow: hidden;
+}
+
+/* Full-bleed thumbnail at the top of the card. */
+.card .thumb {
+  width: calc(100% + 56px);
+  margin: -28px -28px 22px;
 }
 
 .card:hover {

@@ -93,6 +93,15 @@ a.tagChip:hover {
   background: var(--site-fg-3);
 }
 
+/* ── BANNER ── */
+/* Two classes so this beats the thumbnail's own 16:9 frame. */
+.postTitleWrap .banner {
+  aspect-ratio: 21 / 9;
+  margin-top: 8px;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
+}
+
 /* ── POST TITLE BLOCK ── */
 .postTitleWrap {
   max-width: 760px;

@@ -4,6 +4,8 @@ import SiteFooter from "./components/SiteFooter";
 import SiteNav from "./components/SiteNav/SiteNav";
 import styles from "./posts.module.css";
 import PublicPostCard from "@resources/components/content/PublicPostCard";
+import MatrixThumbnail from "@resources/thumbnails/MatrixThumbnail";
+import { postThumbnail, seriesThumbnail } from "@resources/thumbnails/registry";
 import { CategoryJSON } from "@server/models/category.model";
 import { PostJSON } from "@server/models/post.model";
 import { SeriesJSON } from "@server/models/series.model";
@@ -106,6 +108,12 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
             <>
               <p className={styles.phEyebrow}>{activeSeries ? "Series" : "Category"}</p>
               <h1 className={styles.phTitle}>{activeSeries?.name ?? activeCategory?.name}</h1>
+              {activeSeries && (
+                <MatrixThumbnail
+                  spec={seriesThumbnail(activeSeries.slug, activeSeries.name)}
+                  className={styles.phThumb}
+                />
+              )}
               {(activeSeries?.description || activeCategory?.description) && (
                 <p className={styles.phSub}>{activeSeries?.description ?? activeCategory?.description}</p>
               )}
@@ -146,17 +154,27 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                   <Link
                     className={`${styles.bentoCell} ${styles.bentoFeatured}`}
                     href={`/posts/${recentPosts[0].slug}`}>
-                    <div className={styles.bentoBadge}>
-                      <span className={styles.bentoBadgeDot} />
-                      Latest post
+                    <MatrixThumbnail
+                      spec={postThumbnail(recentPosts[0].slug, recentPosts[0].title)}
+                      className={styles.bentoFeaturedThumb}
+                    />
+                    <div className={styles.bentoFeaturedContent}>
+                      <div className={styles.bentoBadge}>
+                        <span className={styles.bentoBadgeDot} />
+                        Latest post
+                      </div>
+                      <div className={styles.bentoFeaturedBody}>
+                        <div>
+                          <p className={styles.bentoFeaturedDate}>
+                            {format(new Date(recentPosts[0].publishedAt || recentPosts[0].createdAt), "MMM dd, yyyy")}
+                          </p>
+                          <h2 className={styles.bentoFeaturedTitle}>{recentPosts[0].title}</h2>
+                        </div>
+                        <span className={styles.bentoArrow} aria-hidden="true">
+                          ↗
+                        </span>
+                      </div>
                     </div>
-                    <div className={styles.bentoFeaturedBody}>
-                      <p className={styles.bentoFeaturedDate}>
-                        {format(new Date(recentPosts[0].publishedAt || recentPosts[0].createdAt), "MMM dd, yyyy")}
-                      </p>
-                      <h2 className={styles.bentoFeaturedTitle}>{recentPosts[0].title}</h2>
-                    </div>
-                    <span className={styles.bentoArrow}>↗</span>
                   </Link>
 
                   {recentPosts[1] && (
@@ -176,7 +194,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                       href={`/posts?category=${spotlightCategory.slug}`}>
                       <span className={styles.bentoTileLabel}>Category</span>
                       <span className={styles.bentoTileName}>{spotlightCategory.name}</span>
-                      <span className={styles.bentoTileCount}>{spotlightCategory.count} posts</span>
+                      <span className={styles.bentoTileCount}>
+                        {spotlightCategory.count} {spotlightCategory.count === 1 ? "post" : "posts"}
+                      </span>
                     </Link>
                   )}
 
@@ -197,7 +217,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                       href={`/posts?series=${spotlightSeries.slug}`}>
                       <span className={styles.bentoTileLabel}>Series</span>
                       <span className={styles.bentoTileName}>{spotlightSeries.name}</span>
-                      <span className={styles.bentoTileCount}>{spotlightSeries.count} parts</span>
+                      <span className={styles.bentoTileCount}>
+                        {spotlightSeries.count} {spotlightSeries.count === 1 ? "part" : "parts"}
+                      </span>
                     </Link>
                   )}
                 </section>
@@ -210,6 +232,10 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                   <div className={styles.seriesGrid}>
                     {seriesWithCounts.map((series) => (
                       <Link key={series.id} className={styles.seriesCard} href={`/posts?series=${series.slug}`}>
+                        <MatrixThumbnail
+                          spec={seriesThumbnail(series.slug, series.name)}
+                          className={styles.seriesCardThumb}
+                        />
                         <span className={styles.seriesCardName}>{series.name}</span>
                         {series.description && <span className={styles.seriesCardDesc}>{series.description}</span>}
                         <span className={styles.seriesCardCount}>

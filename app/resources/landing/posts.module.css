@@ -126,7 +126,7 @@
   flex-direction: column;
   justify-content: space-between;
   background: var(--site-primary);
-  padding: 40px;
+  padding: 0;
   overflow: hidden;
   transition: background 0.15s;
 }
@@ -299,6 +299,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 22px;
+  overflow: hidden;
   border: 1px solid var(--site-border);
   border-radius: var(--r);
   text-decoration: none;
@@ -497,8 +498,8 @@
       "post2 post3";
   }
 
-  .bentoFeatured {
-    padding: 32px;
+  .bentoFeaturedContent {
+    padding: 24px 28px 28px;
   }
 
   .postsGrid {
@@ -541,8 +542,17 @@
   }
 
   .bentoFeatured {
-    padding: 28px 24px;
     border-radius: 16px;
+  }
+
+  .bentoFeaturedContent {
+    padding: 22px 24px 24px;
+  }
+
+  .bentoFeatured .bentoFeaturedThumb {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
 
   .bentoFeaturedBody {
@@ -581,4 +591,35 @@
 .textIcon {
   display: inline-block;
   vertical-align: -0.125em;
+}
+
+/* ── MATRIX THUMBNAILS ── */
+/* Two classes so these beat the thumbnail's own 16:9 frame. */
+.bentoFeatured .bentoFeaturedThumb {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  min-height: 180px;
+}
+
+.bentoFeaturedContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px 36px 32px;
+}
+
+.bentoFeaturedContent .bentoFeaturedBody {
+  margin-top: 0;
+}
+
+.seriesCard .seriesCardThumb {
+  width: calc(100% + 44px);
+  margin: -22px -22px 12px;
+}
+
+.pageHeader .phThumb {
+  max-width: 560px;
+  margin: 28px 0 8px;
+  border-radius: 16px;
 }
