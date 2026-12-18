@@ -74,6 +74,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
     name: settings["seo.authorName"],
     alternateName: "tuanhuydev",
     url: BASE_URL,
+    image: `${BASE_URL}/assets/images/avatar.jpeg`,
     jobTitle: settings["seo.jobTitle"],
     email: "mailto:tuanhuydev@gmail.com",
     sameAs: settings["seo.profiles"].split("\n").filter(Boolean),

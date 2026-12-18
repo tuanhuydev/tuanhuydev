@@ -1,6 +1,7 @@
 import { ArrowRight, Github, Linkedin, Mail } from "lucide-react";
 import { getSettings } from "../../../server/actions/metaActions";
 import BlogSection from "./components/BlogSection";
+import HeroPortrait from "./components/HeroPortrait/HeroPortrait";
 import ProductsMenu from "./components/ProductsMenu";
 import { ScrollFadeObserver } from "./components/ScrollFadeObserver";
 import ThemeToggle from "./components/ThemeToggle";
@@ -85,17 +86,8 @@ export default async function LandingPage() {
             </a>
           </div>
         </div>
-        <div className={styles.heroCanvasWrap} aria-hidden="true">
-          <div className={styles.heroPhoto}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/images/avatar.jpeg"
-              alt="Huy"
-              className={styles.heroPhotoImg}
-              fetchPriority="high"
-              loading="eager"
-            />
-          </div>
+        <div className={styles.heroCanvasWrap}>
+          <HeroPortrait />
         </div>
       </section>
 
