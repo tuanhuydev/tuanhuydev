@@ -75,6 +75,7 @@ describe("initials", () => {
 describe("thumbnail specs", () => {
   const handMade: [string, ThumbnailSpec][] = [
     ...[
+      "2026-review",
       "ai-adoption-how-ai-change-my-dev-life",
       "i-become-senior-engineer",
       "integrate-mermaidjs-with-reactjs",
