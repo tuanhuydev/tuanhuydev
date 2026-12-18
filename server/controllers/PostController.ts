@@ -8,6 +8,7 @@ import { PostJSON, PostModel } from "@server/models/post.model";
 import { authService, AuthService } from "@server/services/AuthService";
 import { postService } from "@server/services/PostService";
 import Network from "@server/utils/network";
+import { normalizeThumbnail } from "@server/utils/thumbnail";
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 
@@ -24,7 +25,7 @@ export class PostController {
     const network = new Network(request);
     try {
       // Validate request body
-      const body = (await network.getBody()) as CreatePostDTO;
+      const body = normalizeThumbnail((await network.getBody()) as CreatePostDTO);
       const validation = createPostSchema.safeParse(body);
       if (!validation.success) throw new BadRequestError(validation?.error.toString());
 
@@ -82,13 +83,16 @@ export class PostController {
   }
 
   async update(request: NextRequest, { id }: { id: string }) {
-    const body = (await request.json()) as UpdatePostDTO;
-    if (!id || !body) throw new BadRequestError();
+    const raw = (await request.json()) as UpdatePostDTO;
+    if (!id || !raw) throw new BadRequestError();
 
     const network = new Network(request);
     try {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
+
+      // An image URL or a scene; a bad one is a 400, not a broken page.
+      const body = normalizeThumbnail(raw);
 
       // Normalise only a slug that was actually edited: existing ones may contain capitals, and
       // rewriting them on an unrelated save would change the post's URL.

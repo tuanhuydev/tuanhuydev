@@ -15,3 +15,8 @@
   display: block;
   pointer-events: none;
 }
+
+/* A stored image URL fills the same frame as a scene would. */
+.image {
+  object-fit: cover;
+}

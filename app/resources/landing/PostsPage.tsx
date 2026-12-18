@@ -4,8 +4,7 @@ import SiteFooter from "./components/SiteFooter";
 import SiteNav from "./components/SiteNav/SiteNav";
 import styles from "./posts.module.css";
 import PublicPostCard from "@resources/components/content/PublicPostCard";
-import MatrixThumbnail from "@resources/thumbnails/MatrixThumbnail";
-import { postThumbnail, seriesThumbnail } from "@resources/thumbnails/registry";
+import { PostThumbnail, SeriesThumbnail } from "@resources/thumbnails/Thumbnail";
 import { CategoryJSON } from "@server/models/category.model";
 import { PostJSON } from "@server/models/post.model";
 import { SeriesJSON } from "@server/models/series.model";
@@ -108,12 +107,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
             <>
               <p className={styles.phEyebrow}>{activeSeries ? "Series" : "Category"}</p>
               <h1 className={styles.phTitle}>{activeSeries?.name ?? activeCategory?.name}</h1>
-              {activeSeries && (
-                <MatrixThumbnail
-                  spec={seriesThumbnail(activeSeries.slug, activeSeries.name)}
-                  className={styles.phThumb}
-                />
-              )}
+              {activeSeries && <SeriesThumbnail series={activeSeries} className={styles.phThumb} sizes="560px" />}
               {(activeSeries?.description || activeCategory?.description) && (
                 <p className={styles.phSub}>{activeSeries?.description ?? activeCategory?.description}</p>
               )}
@@ -154,9 +148,10 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                   <Link
                     className={`${styles.bentoCell} ${styles.bentoFeatured}`}
                     href={`/posts/${recentPosts[0].slug}`}>
-                    <MatrixThumbnail
-                      spec={postThumbnail(recentPosts[0].slug, recentPosts[0].title)}
+                    <PostThumbnail
+                      post={recentPosts[0]}
                       className={styles.bentoFeaturedThumb}
+                      sizes="(max-width: 639px) 100vw, 640px"
                     />
                     <div className={styles.bentoFeaturedContent}>
                       <div className={styles.bentoBadge}>
@@ -232,10 +227,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                   <div className={styles.seriesGrid}>
                     {seriesWithCounts.map((series) => (
                       <Link key={series.id} className={styles.seriesCard} href={`/posts?series=${series.slug}`}>
-                        <MatrixThumbnail
-                          spec={seriesThumbnail(series.slug, series.name)}
-                          className={styles.seriesCardThumb}
-                        />
+                        <SeriesThumbnail series={series} className={styles.seriesCardThumb} sizes="320px" />
                         <span className={styles.seriesCardName}>{series.name}</span>
                         {series.description && <span className={styles.seriesCardDesc}>{series.description}</span>}
                         <span className={styles.seriesCardCount}>
