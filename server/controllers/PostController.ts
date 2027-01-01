@@ -34,7 +34,7 @@ export class PostController {
 
       body.authorId = currentUser.id;
       body.slug = makeSlug(body.slug);
-      const newPost = (await postService.createPost(body)) as unknown as PostModel;
+      const newPost = await postService.createPost(body);
       revalidateTag("posts", { expire: 0 });
       return network.successResponse(newPost.toJSON());
     } catch (error) {

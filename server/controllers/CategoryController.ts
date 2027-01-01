@@ -32,7 +32,7 @@ export class CategoryController {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
-      const newCategory = (await categoryService.createCategory(body)) as unknown as CategoryModel;
+      const newCategory = await categoryService.createCategory(body);
       revalidateTag("categories", { expire: 0 });
       return network.successResponse(newCategory.toJSON());
     } catch (error) {

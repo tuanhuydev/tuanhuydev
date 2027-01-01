@@ -130,7 +130,7 @@ function issueText(error: z.ZodError) {
  * - "" or null → null, which clears the field
  */
 export const thumbnailInputSchema = z
-  .union([z.null(), z.string(), z.record(z.unknown())])
+  .union([z.null(), z.string(), z.record(z.string(), z.unknown())])
   .transform((value, ctx): StoredThumbnail | null => {
     const fail = (message: string) => {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: `thumbnail ${message}` });

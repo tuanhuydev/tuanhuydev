@@ -32,7 +32,7 @@ export function ContentSyncPlugin({ value, onChange, onError }: ContentSyncPlugi
     loaded.current = null;
     try {
       const state = editor.parseEditorState(toEditorState(value));
-      const signature = renderSignature(state.toJSON() as unknown as OdxDocument);
+      const signature = renderSignature(state.toJSON());
       // Outside React's commit: decorator nodes (diagrams, ad banners) render with flushSync.
       queueMicrotask(() => {
         if (current.current !== value) return;

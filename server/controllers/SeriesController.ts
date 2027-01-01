@@ -33,7 +33,7 @@ export class SeriesController {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
-      const newSeries = (await seriesService.createSeries(body)) as unknown as SeriesModel;
+      const newSeries = await seriesService.createSeries(body);
       revalidateTag("series", { expire: 0 });
       return network.successResponse(newSeries.toJSON());
     } catch (error) {

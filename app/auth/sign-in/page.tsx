@@ -46,7 +46,7 @@ export default function SignIn() {
         localStorage.setItem("accessToken", data.accessToken as string);
         router.push("/dashboard/home");
       } catch (error) {
-        logService.log(error as BaseError);
+        logService.log(error);
         notify((error as BaseError).message, "error");
       }
     },

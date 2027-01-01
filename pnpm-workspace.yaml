@@ -17,3 +17,9 @@ minimumReleaseAgeExclude:
   - next@16.5.2
   - '@next/eslint-plugin-next@16.5.2'
   - eslint-config-next@16.5.2
+# Security fixes for versions that parent packages pin below the patched release.
+overrides:
+  '@commitlint/is-ignored>semver': ^7.8.6
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
+  mermaid>katex: ^0.18.2
+  parse5@<8.1.1: ^8.1.1
