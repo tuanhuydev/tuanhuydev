@@ -32,7 +32,7 @@ export class TagController {
       const currentUser = await this.authService.getCurrentUserProfile();
       if (!currentUser) throw new UnauthorizedError("Unauthenticated user");
 
-      const newTag = (await tagService.createTag(body)) as unknown as TagModel;
+      const newTag = await tagService.createTag(body);
       revalidateTag("tags", { expire: 0 });
       return network.successResponse(newTag.toJSON());
     } catch (error) {

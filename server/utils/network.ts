@@ -79,7 +79,7 @@ class Network {
     if (Array.isArray(data)) {
       return data.map((item) => this.transformSingleItem(item)) as T;
     }
-    return this.transformSingleItem(data as unknown) as T;
+    return this.transformSingleItem(data) as T;
   }
 
   successResponse<T>(data: T): NextResponse {
