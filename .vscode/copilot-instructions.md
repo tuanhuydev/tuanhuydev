@@ -329,7 +329,6 @@ public/                    # Static assets
   browserconfig.xml
   favicon files...
   robots.txt
-  site.webmanifest
   test.glb
 ```
 
