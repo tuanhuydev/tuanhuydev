@@ -45,10 +45,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       apple: "/apple-touch-icon.png",
     },
-    manifest: "/site.webmanifest",
-    // "default", not black-translucent: that runs the page under the iOS status bar, where iOS 26
-    // blurs it. iOS reads this when the app is installed.
-    appleWebApp: { capable: true, statusBarStyle: "default", title: "tuanhuydev" },
     ...(verification && { verification: { google: verification } }),
   };
 }
